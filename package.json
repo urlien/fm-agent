@@ -1,0 +1,32 @@
+{
+  "name": "fm-agent",
+  "version": "1.0.0",
+  "private": false,
+  "description": "Lightweight portable FM radio plugin for AI coding agents (Antigravity / DSH / Codex / Electron).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/urlien/fm-agent.git"
+  },
+  "homepage": "https://github.com/urlien/fm-agent#readme",
+  "keywords": [
+    "antigravity",
+    "codex",
+    "dsh",
+    "fm-radio",
+    "electron",
+    "bilibili",
+    "lofi",
+    "ai-agent"
+  ],
+  "scripts": {
+    "build": "node build.cjs",
+    "deploy": "node build.cjs --deploy",
+    "install:antigravity": "node adapters/antigravity/install.cjs",
+    "install:dsh": "node adapters/dsh/install.cjs",
+    "launch:codex": "node adapters/codex/launch.cjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
