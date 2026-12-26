@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f0893e' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4.9 19.1C1 15.2 1 8.8 4.9 4.9'/%3E%3Cpath d='M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%23f0893e' stroke='none'/%3E%3Cpath d='M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5'/%3E%3Cpath d='M19.1 4.9C23 8.8 23 15.2 19.1 19.1'/%3E%3C/svg%3E">
+<title>FM Agent — 在线零安装试听与多端部署</title>
+<meta name="description" content="轻量级 AI 编程客户端内置 FM 电台插件，99 个实测 HTTPS 频道、本地多格式循环、B 站收起后台播、独立调色盘，支持 Antigravity / DSH / Codex 与其他 Electron 客户端。">
+<style>
+  :root {
+    --bg: #12110f;
+    --surface: rgba(26, 25, 23, 0.92);
+    --surface-solid: #1a1917;
+    --surface-soft: rgba(255, 255, 255, 0.045);
+    --border: rgba(255, 255, 255, 0.11);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --fg: #eceae4;
+    --muted: #9e998e;
+    --accent: #f0893e;
+    --accent-soft: rgba(240, 137, 62, 0.14);
+    --accent-border: rgba(240, 137, 62, 0.5);
+    --green: #34d399;
+    --sans: "Segoe UI", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+    --mono: "Cascadia Mono", "JetBrains Mono", Consolas, "Noto Sans SC", "Microsoft YaHei", "PingFang SC", monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--sans);
+    line-break: strict;
+    text-autospace: normal;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 15% 18%, rgba(240, 137, 62, 0.14), transparent 44%),
+      radial-gradient(circle at 86% 78%, rgba(90, 142, 240, 0.10), transparent 46%),
+      radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 28px 28px;
+    color: var(--fg);
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 28px 48px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.18fr) minmax(340px, 384px);
+    gap: 44px;
+    align-items: start;
+  }
+
+  /* Left column */
+  .hero {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--accent-border);
+    background: var(--accent-soft);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: #ffd0aa;
+  }
+
+  .kicker-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
+    flex-shrink: 0;
+  }
+
+  h1 {
+    font-size: clamp(32px, 4.4vw, 48px);
+    font-weight: 800;
+    line-height: 1.2;
+    color: #faf8f2;
+  }
+
+  h1 .hl {
+    color: var(--accent);
+  }
+
+  .lead {
+    max-width: 38em;
+    font-size: 16px;
+    line-height: 1.75;
+    color: #cbc6bc;
+  }
+
+  /* Telemetry metrics */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .metric {
+    padding: 14px 14px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .metric-val {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1.25;
+    margin-bottom: 4px;
+  }
+
+  .metric-val.green {
+    color: var(--green);
+  }
+
+  .metric-lbl {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* Host switcher & copyable install snippet */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    background: rgba(0, 0, 0, 0.28);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .tablist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px 14px 0;
+  }
+
+  .tab {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    color: #d6d1c7;
+    font-family: var(--sans);
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 90ms ease;
+  }
+
+  .tab:hover {
+    border-color: var(--border-strong);
+    color: #fff;
+  }
+
+  .tab:active {
+    transform: scale(0.97);
+  }
+
+  .tab[aria-selected="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: #ffd4b0;
+    font-weight: 600;
+  }
+
+  .cmd-wrap {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .cmd-note {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: #b7b2a8;
+    max-width: 44em;
+  }
+
+  .cmd-box {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 6px;
+    background: #0d0c0b;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .cmd-code {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: #ebe7df;
+    white-space: pre;
+    overflow-x: auto;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .copy-btn {
+    background: var(--surface-soft);
+    border: 1px solid var(--border-strong);
+    color: var(--fg);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    padding: 5px 11px;
+    border-radius: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+    white-space: nowrap;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 90ms ease;
+  }
+
+  .copy-btn:hover {
+    border-color: var(--accent-border);
+    color: #ffd4b0;
+  }
+
+  .copy-btn:active {
+    transform: scale(0.96);
+  }
+
+  .copy-status {
+    min-height: 20px;
+    font-size: 12.5px;
+    color: var(--green);
+  }
+
+  /* Features compact list */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .feat {
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: rgba(22, 21, 19, 0.78);
+    border: 1px solid var(--border);
+  }
+
+  .feat h2 {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #f8f6f0;
+    margin-bottom: 5px;
+  }
+
+  .feat p {
+    font-size: 14px;
+    line-height: 1.68;
+    color: var(--muted);
+    max-width: 36em;
+  }
+
+  /* CTA row */
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: opacity 140ms ease, border-color 140ms ease, transform 90ms ease;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #141311;
+    border: 1px solid var(--accent);
+  }
+
+  .btn-primary:hover {
+    opacity: 0.92;
+  }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--fg);
+    border: 1px solid var(--border-strong);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--accent-border);
+    color: #ffd4b0;
+  }
+
+  .btn-primary:active,
+  .btn-secondary:active {
+    transform: scale(0.98);
+  }
+
+  .footer-note {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.68;
+    max-width: 40em;
+  }
+
+  /* Right column: live interactive radio bezel */
+  .demo-shell {
+    position: sticky;
+    top: 28px;
+    border-radius: 12px;
+    background: var(--surface-solid);
+    border: 1px solid var(--accent-border);
+    box-shadow: 0 28px 68px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    overflow: hidden;
+  }
+
+  .demo-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 36px;
+    padding: 0 14px;
+    background: rgba(0, 0, 0, 0.34);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #c8c3b9;
+  }
+
+  .win-dots {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .win-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  .win-dot.r { background: #ef4444; }
+  .win-dot.y { background: #f59e0b; }
+  .win-dot.g { background: #10b981; }
+
+  .demo-frame {
+    display: block;
+    width: 100%;
+    height: 516px;
+    border: 0;
+    background: #1a1917;
+  }
+
+  .demo-tip {
+    padding: 10px 14px;
+    background: rgba(0, 0, 0, 0.25);
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--muted);
+    max-width: 36em;
+  }
+
+  @media (max-width: 920px) {
+    .wrap {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 24px 18px 40px;
+      gap: 28px;
+    }
+
+    .metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .features {
+      grid-template-columns: 1fr;
+    }
+
+    .demo-shell {
+      position: static;
+      max-width: 390px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .cmd-box {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .copy-btn {
+      align-self: flex-end;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="kicker">
+        <span class="kicker-dot" aria-hidden="true"></span>
+        <span>FM-AGENT // 在线零安装试听</span>
+      </div>
+
+      <h1>给 AI 客户端<br>塞一个 <span class="hl">内置迷你电台</span></h1>
+
+      <p class="lead">
+        写代码光听系统提示音未免太安静了。FM Agent 是一套单仓库、零外链依赖的轻量级电台插件：直接塞进 Antigravity、DSH 工具栏角落，也为 Codex 提供零侵入伴随浮窗，右侧面板即可免安装试听。
+      </p>
+
+      <div class="metrics" aria-label="核心规格">
+        <div class="metric">
+          <div class="metric-val">99</div>
+          <div class="metric-lbl">全 HTTPS 实测台</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val green">397 KB</div>
+          <div class="metric-lbl">单文件零 CDN 核心</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val">12 种</div>
+          <div class="metric-lbl">本地音频无缝循环</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val">MIT</div>
+          <div class="metric-lbl">开源免费零常驻</div>
+        </div>
+      </div>
+
+      <section class="panel" aria-label="多端安装命令">
+        <div class="panel-head">
+          <span>QUICK INSTALL // 按客户端切换</span>
+          <span id="host-mode-tag">热注入 / 无损 ASAR</span>
+        </div>
+        <div class="tablist" role="tablist" aria-label="选择客户端">
+          <button type="button" class="tab" role="tab" aria-selected="true" data-host="antigravity">Antigravity</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-host="dsh">DSH</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-host="codex">Codex 浮窗</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-host="electron">其他 Electron</button>
+        </div>
+        <div class="cmd-wrap" role="tabpanel">
+          <p class="cmd-note" id="cmd-note"></p>
+          <div class="cmd-box">
+            <code class="cmd-code" id="cmd-code"></code>
+            <button type="button" class="copy-btn" id="copy-btn">复制命令</button>
+          </div>
+          <div class="copy-status" id="copy-status" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <div class="features">
+        <article class="feat">
+          <h2>全国 99 台与特色频道</h2>
+          <p>涵盖央广 8 台、24 个省市独立分栏（东三省各自成栏），以及 Lo-Fi、蓝调爵士、古典乐和相声评书等 20 个精选台。</p>
+        </article>
+        <article class="feat">
+          <h2>B 站歌单直贴收起播</h2>
+          <p>整段粘贴 B 站分享文案即可识别标题与 BV 号并自动去重，点“—”折起画面，只留声音在后台陪你干活。</p>
+        </article>
+        <article class="feat">
+          <h2>本地歌单重启不丢</h2>
+          <p>支持 MP3、FLAC、M4A、WAV、OGG、OPUS 等格式导入 IndexedDB，按需懒加载、自动无缝循环播放。</p>
+        </article>
+        <article class="feat">
+          <h2>独立调色盘不撞主题</h2>
+          <p>所有样式隔离在专属变量作用域内，内置深浅预设与毛玻璃透明度调节；浅色纸白自动切换深色文字。</p>
+        </article>
+      </div>
+
+      <div class="actions">
+        <a class="btn-primary" href="https://github.com/urlien/fm-agent" target="_blank" rel="noopener noreferrer">打开 GitHub 仓库</a>
+        <a class="btn-secondary" href="./demo.html" target="_blank" rel="noopener noreferrer">全屏独立打开试听</a>
+      </div>
+
+      <p class="footer-note">
+        本页直接内嵌与客户端同源的电台核心；在线直播受浏览器自动播放策略约束，首次点击播放键即可出声。MIT 开源协议，欢迎提 PR 扩充稳定台源。
+      </p>
+    </section>
+
+    <aside class="demo-shell" aria-label="FM Agent 在线交互试听">
+      <div class="demo-bar">
+        <span class="win-dots" aria-hidden="true">
+          <span class="win-dot r"></span>
+          <span class="win-dot y"></span>
+          <span class="win-dot g"></span>
+        </span>
+        <span>LIVE DEMO // 直接可点</span>
+      </div>
+      <iframe class="demo-frame" src="./demo.html" title="FM Agent 在线电台试听面板" allow="autoplay"></iframe>
+      <p class="demo-tip">提示：可点击“全部 (99)”展开 4 列地区抽屉、点击右上角调色盘换色，或点底栏粘贴 B 站分享文案体验。</p>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      const HOSTS = {
+        antigravity: {
+          tag: '热注入 / 无损 ASAR',
+          note: '自动识别：存在 custom-theme 目录时走热注入（Ctrl+R 生效），原版客户端自动走无损 ASAR 注入并备份原文件。',
+          cmd: 'git clone https://github.com/urlien/fm-agent.git\ncd fm-agent\nnode adapters/antigravity/install.cjs'
+        },
+        dsh: {
+          tag: '无损 ASAR 注入',
+          note: '请先完全退出 DSH 客户端，脚本会自动备份原始 app.asar，支持随时 --uninstall 一键还原。',
+          cmd: 'git clone https://github.com/urlien/fm-agent.git\ncd fm-agent\nnode adapters/dsh/install.cjs'
+        },
+        codex: {
+          tag: '零侵入 127.0.0.1 浮窗',
+          note: '绕开 Windows 商店 MSIX 签名限制，启动无边框伴随浮窗；关闭窗口数秒后本地进程自动退出，零后台常驻。',
+          cmd: 'git clone https://github.com/urlien/fm-agent.git\ncd fm-agent\nnode adapters/codex/launch.cjs'
+        },
+        electron: {
+          tag: '通用 Electron 注入器',
+          note: '兼容 Cursor、Windsurf、Claude Desktop、Cherry Studio 等可写 Electron 应用，自动解析 package.json 的 main 入口。',
+          cmd: 'node adapters/electron/install.cjs --resources "<目标 resources 目录>" --name "<进程名>"'
+        }
+      };
+
+      const tabs = Array.from(document.querySelectorAll('.tab'));
+      const noteEl = document.getElementById('cmd-note');
+      const codeEl = document.getElementById('cmd-code');
+      const tagEl = document.getElementById('host-mode-tag');
+      const copyBtn = document.getElementById('copy-btn');
+      const statusEl = document.getElementById('copy-status');
+      let currentHost = 'antigravity';
+      let statusTimer = null;
+
+      function selectHost(key, moveFocus) {
+        if (!HOSTS[key]) return;
+        currentHost = key;
+        const info = HOSTS[key];
+        tagEl.textContent = info.tag;
+        noteEl.textContent = info.note;
+        codeEl.textContent = info.cmd;
+        statusEl.textContent = '';
+        tabs.forEach((btn) => {
+          const active = btn.dataset.host === key;
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.tabIndex = active ? 0 : -1;
+          if (active && moveFocus) btn.focus();
+        });
+      }
+
+      tabs.forEach((btn, idx) => {
+        btn.addEventListener('click', () => selectHost(btn.dataset.host, false));
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            selectHost(tabs[(idx + 1) % tabs.length].dataset.host, true);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            selectHost(tabs[(idx - 1 + tabs.length) % tabs.length].dataset.host, true);
+          }
+        });
+      });
+
+      copyBtn.addEventListener('click', async () => {
+        const text = HOSTS[currentHost].cmd;
+        try {
+          await navigator.clipboard.writeText(text);
+          statusEl.textContent = '已复制到剪贴板。';
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            statusEl.textContent = '已复制到剪贴板。';
+          } catch (__) {
+            statusEl.textContent = '请手动选中上方命令复制。';
+          }
+          ta.remove();
+        }
+        if (statusTimer) clearTimeout(statusTimer);
+        statusTimer = setTimeout(() => { statusEl.textContent = ''; }, 2400);
+      });
+
+      selectHost('antigravity', false);
+    })();
+  </script>
+</body>
+</html>

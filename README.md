@@ -1,10 +1,17 @@
 # FM Agent
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Stations-99%20Verified%20HTTPS-f0893e?style=flat-square" alt="99 Verified HTTPS Stations" />
-  <img src="https://img.shields.io/badge/Core-397%20KB%20Zero--CDN-34d399?style=flat-square" alt="397 KB Zero-CDN" />
-  <img src="https://img.shields.io/badge/Hosts-Antigravity%20%C2%B7%20DSH%20%C2%B7%20Codex%20%C2%B7%20Electron-5a8ef0?style=flat-square" alt="Multi-Agent Hosts" />
+  <a href="https://urlien.github.io/fm-agent/"><img src="https://img.shields.io/badge/Live%20Demo-%E5%9C%A8%E7%BA%BF%E9%9B%B6%E5%AE%89%E8%A3%85%E8%AF%95%E5%90%AC-f0893e?style=flat-square" alt="Live Demo" /></a>
+  <img src="https://img.shields.io/badge/Stations-99%20Verified%20HTTPS-34d399?style=flat-square" alt="99 Verified HTTPS Stations" />
+  <img src="https://img.shields.io/badge/Core-398%20KB%20Zero--CDN-5a8ef0?style=flat-square" alt="398 KB Zero-CDN" />
   <img src="https://img.shields.io/badge/License-MIT-eceae4?style=flat-square" alt="MIT License" />
+</p>
+
+<p align="center">
+  <a href="https://urlien.github.io/fm-agent/"><b>在线零安装试听 (Live Demo)</b></a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#多端兼容矩阵">多端兼容</a> ·
+  <a href="#扩充或贡献电台">贡献电台</a>
 </p>
 
 轻量级、零冲突、单仓库多端通用的 **AI 编程客户端内置 FM 电台插件**。
