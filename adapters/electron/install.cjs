@@ -153,12 +153,14 @@ function resolveMainEntry(asarPath) {
 
 function isProcessRunning(appName) {
   if (process.platform !== 'win32' || !appName) return false;
-  const safeName = appName.replace(/[^a-z0-9._-]/gi, '');
-  if (!safeName) return false;
+  const names = String(appName)
+    .split(',')
+    .map((s) => s.trim().replace(/[^a-z0-9._-]/gi, ''))
+    .filter(Boolean);
+  if (!names.length) return false;
   try {
     const out = execSync('tasklist /NH', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
-    const re = new RegExp(`(^|\\r?\\n)${safeName}[^\\r\\n]*\\.exe`, 'i');
-    return re.test(out);
+    return names.some((n) => new RegExp(`(^|\\r?\\n)${n}[^\\r\\n]*\\.exe`, 'i').test(out));
   } catch (_) {
     return false;
   }

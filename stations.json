@@ -153,7 +153,9 @@
       "region": "江苏",
       "type": "音乐",
       "format": "hls",
-      "url": "http://lzlive.vojs.cn/jAmO6Ng/92/live.m3u8"
+      "url": "https://satellitepull.cnr.cn/live/wx32jsyygb/playlist.m3u8",
+      "fallbackUrl": "https://lzlive.vojs.cn/jAmO6Ng/92/live.m3u8",
+      "fallbackFormat": "hls"
     },
     {
       "id": "js-classic-975",
@@ -279,7 +281,7 @@
       "region": "浙江",
       "type": "音乐",
       "format": "hls",
-      "url": "http://ali-m-l.cztv.com/channels/lantian/fm968/128k.m3u8"
+      "url": "https://ali-m-l.cztv.com/channels/lantian/fm968/128k.m3u8"
     },
     {
       "id": "zj-voice-880",
@@ -288,7 +290,7 @@
       "region": "浙江",
       "type": "新闻",
       "format": "hls",
-      "url": "http://ali-m-l.cztv.com/channels/lantian/fm88/128k.m3u8"
+      "url": "https://ali-m-l.cztv.com/channels/lantian/fm88/128k.m3u8"
     },
     {
       "id": "zj-traffic-930",
@@ -297,7 +299,7 @@
       "region": "浙江",
       "type": "交通",
       "format": "hls",
-      "url": "http://ali-m-l.cztv.com/channels/lantian/fm93/128k.m3u8"
+      "url": "https://ali-m-l.cztv.com/channels/lantian/fm93/128k.m3u8"
     },
     {
       "id": "zj-city-1070",
@@ -306,7 +308,7 @@
       "region": "浙江",
       "type": "综合",
       "format": "hls",
-      "url": "http://ali-m-l.cztv.com/channels/lantian/fm107/128k.m3u8"
+      "url": "https://ali-m-l.cztv.com/channels/lantian/fm107/128k.m3u8"
     },
     {
       "id": "zj-minsheng-996",
@@ -315,7 +317,7 @@
       "region": "浙江",
       "type": "新闻",
       "format": "hls",
-      "url": "http://ali-m-l.cztv.com/channels/lantian/fm996/128k.m3u8"
+      "url": "https://ali-m-l.cztv.com/channels/lantian/fm996/128k.m3u8"
     },
     {
       "id": "zj-economy-950",
@@ -324,7 +326,7 @@
       "region": "浙江",
       "type": "新闻",
       "format": "hls",
-      "url": "http://ali-m-l.cztv.com/channels/lantian/fm95/128k.m3u8"
+      "url": "https://ali-m-l.cztv.com/channels/lantian/fm95/128k.m3u8"
     },
     {
       "id": "ah-music-895",

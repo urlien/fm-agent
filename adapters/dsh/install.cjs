@@ -55,7 +55,7 @@ if (!resDir) {
 }
 
 const electronInstaller = path.resolve(__dirname, '..', 'electron', 'install.cjs');
-const forwardArgs = [electronInstaller, '--name', 'dsh', '--resources', resDir];
+const forwardArgs = [electronInstaller, '--name', 'dsh,deepseek', '--resources', resDir];
 if (dryRun) forwardArgs.push('--dry-run');
 if (uninstall) forwardArgs.push('--uninstall');
 execFileSync(process.execPath, forwardArgs, { stdio: 'inherit' });

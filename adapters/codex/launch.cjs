@@ -96,6 +96,8 @@ async function startServerOnAvailablePort(startPort) {
       return;
     }
     if (urlPath === '/__health') {
+      lastSeen = Date.now();
+      if (byeTimer) { clearTimeout(byeTimer); byeTimer = null; }
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end('fm-agent-ok');
       return;

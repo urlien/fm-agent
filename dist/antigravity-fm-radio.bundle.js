@@ -1,5 +1,5 @@
 // FM Agent Portable Radio Bundle v6
-// Built: 2026-12-26T21:14:59.633Z | Stations: 99
+// Built: 2026-12-26T21:43:01.332Z | Stations: 99
 (() => {
   window.__AG_FM_STATIONS = [
   {
@@ -153,7 +153,9 @@
     "region": "江苏",
     "type": "音乐",
     "format": "hls",
-    "url": "http://lzlive.vojs.cn/jAmO6Ng/92/live.m3u8"
+    "url": "https://satellitepull.cnr.cn/live/wx32jsyygb/playlist.m3u8",
+    "fallbackUrl": "https://lzlive.vojs.cn/jAmO6Ng/92/live.m3u8",
+    "fallbackFormat": "hls"
   },
   {
     "id": "js-classic-975",
@@ -279,7 +281,7 @@
     "region": "浙江",
     "type": "音乐",
     "format": "hls",
-    "url": "http://ali-m-l.cztv.com/channels/lantian/fm968/128k.m3u8"
+    "url": "https://ali-m-l.cztv.com/channels/lantian/fm968/128k.m3u8"
   },
   {
     "id": "zj-voice-880",
@@ -288,7 +290,7 @@
     "region": "浙江",
     "type": "新闻",
     "format": "hls",
-    "url": "http://ali-m-l.cztv.com/channels/lantian/fm88/128k.m3u8"
+    "url": "https://ali-m-l.cztv.com/channels/lantian/fm88/128k.m3u8"
   },
   {
     "id": "zj-traffic-930",
@@ -297,7 +299,7 @@
     "region": "浙江",
     "type": "交通",
     "format": "hls",
-    "url": "http://ali-m-l.cztv.com/channels/lantian/fm93/128k.m3u8"
+    "url": "https://ali-m-l.cztv.com/channels/lantian/fm93/128k.m3u8"
   },
   {
     "id": "zj-city-1070",
@@ -306,7 +308,7 @@
     "region": "浙江",
     "type": "综合",
     "format": "hls",
-    "url": "http://ali-m-l.cztv.com/channels/lantian/fm107/128k.m3u8"
+    "url": "https://ali-m-l.cztv.com/channels/lantian/fm107/128k.m3u8"
   },
   {
     "id": "zj-minsheng-996",
@@ -315,7 +317,7 @@
     "region": "浙江",
     "type": "新闻",
     "format": "hls",
-    "url": "http://ali-m-l.cztv.com/channels/lantian/fm996/128k.m3u8"
+    "url": "https://ali-m-l.cztv.com/channels/lantian/fm996/128k.m3u8"
   },
   {
     "id": "zj-economy-950",
@@ -324,7 +326,7 @@
     "region": "浙江",
     "type": "新闻",
     "format": "hls",
-    "url": "http://ali-m-l.cztv.com/channels/lantian/fm95/128k.m3u8"
+    "url": "https://ali-m-l.cztv.com/channels/lantian/fm95/128k.m3u8"
   },
   {
     "id": "ah-music-895",
@@ -1282,6 +1284,10 @@
     let panelEl = null;
     let triggerBtnEl = null;
     let attemptToken = 0;
+    let activeAudioToken = 0;
+    let lastListKey = '';
+    let lastRegionsKey = '';
+    let lastPanelHeight = 0;
 
     function clampNumber(val, min, max, fallback) {
         return Number.isFinite(val) ? Math.min(max, Math.max(min, val)) : fallback;
@@ -1345,6 +1351,7 @@
         document.body.appendChild(audioEl);
 
         audioEl.addEventListener('playing', () => {
+            if (!activeAudioToken || activeAudioToken !== attemptToken) return;
             clearLoadTimeout();
             state.playing = true;
             state.status = 'playing';
@@ -1354,6 +1361,7 @@
         });
 
         audioEl.addEventListener('waiting', () => {
+            if (!activeAudioToken || activeAudioToken !== attemptToken) return;
             if (state.playing || state.status === 'loading') {
                 state.status = 'loading';
                 state.statusText = '缓冲中';
@@ -1362,6 +1370,7 @@
         });
 
         audioEl.addEventListener('pause', () => {
+            if (!activeAudioToken || activeAudioToken !== attemptToken) return;
             if (state.status !== 'loading' && state.status !== 'error') {
                 state.playing = false;
                 state.status = 'idle';
@@ -1403,6 +1412,7 @@
 
     function stopPlayback(updateState = true) {
         attemptToken++;
+        activeAudioToken = 0;
         clearLoadTimeout();
         destroyHls();
         destroyBiliPlayer();
@@ -1425,6 +1435,7 @@
 
     function startStream(url, format, token, onFail) {
         const audio = ensureAudio();
+        activeAudioToken = token;
         clearLoadTimeout();
         destroyHls();
 
@@ -1509,6 +1520,7 @@
 
     function playLocalTrack(station, token) {
         const audio = ensureAudio();
+        activeAudioToken = token;
         getLocalBlobById(station.id)
             .then((blob) => {
                 if (token !== attemptToken) return;
@@ -2288,6 +2300,9 @@
             panelEl.remove();
             panelEl = null;
         }
+        lastListKey = '';
+        lastRegionsKey = '';
+        lastPanelHeight = 0;
         state.panelOpen = false;
     }
 
@@ -2337,20 +2352,30 @@
         if (tabsEl) {
             tabsEl.hidden = !state.regionsOpen;
             if (state.regionsOpen) {
-                tabsEl.innerHTML = '';
-                for (const reg of getRegions()) {
-                    const tab = document.createElement('button');
-                    tab.type = 'button';
-                    tab.className = 'ag-fm-tab' + (reg === state.region ? ' active' : '');
-                    tab.textContent = reg;
-                    tab.title = `${reg} (${countRegion(reg)} 台)`;
-                    tab.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        state.region = reg;
-                        state.regionsOpen = false;
-                        renderPanel();
+                const regions = getRegions();
+                const regKey = regions.map((r) => `${r}:${countRegion(r)}`).join('|');
+                if (regKey !== lastRegionsKey) {
+                    tabsEl.innerHTML = '';
+                    for (const reg of regions) {
+                        const tab = document.createElement('button');
+                        tab.type = 'button';
+                        tab.dataset.region = reg;
+                        tab.className = 'ag-fm-tab' + (reg === state.region ? ' active' : '');
+                        tab.textContent = reg;
+                        tab.title = `${reg} (${countRegion(reg)} 台)`;
+                        tab.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            state.region = reg;
+                            state.regionsOpen = false;
+                            renderPanel();
+                        });
+                        tabsEl.appendChild(tab);
+                    }
+                    lastRegionsKey = regKey;
+                } else {
+                    tabsEl.querySelectorAll('.ag-fm-tab').forEach((tab) => {
+                        tab.classList.toggle('active', tab.dataset.region === state.region);
                     });
-                    tabsEl.appendChild(tab);
                 }
             }
         }
@@ -2381,43 +2406,56 @@
         applyPanelTheme(panelEl);
 
         if (listEl) {
-            listEl.innerHTML = '';
-            if (filtered.length === 0) {
-                const empty = document.createElement('div');
-                empty.className = 'ag-fm-empty';
-                empty.style.cssText = 'padding:18px 8px;text-align:center;font-size:12px;color:var(--ag-fm-muted,#8a867d);';
-                empty.textContent = state.query ? '未找到匹配频道，试试清空搜索词' : '当前分组暂无频道';
-                listEl.appendChild(empty);
-            }
-            for (const st of filtered) {
-                const item = document.createElement('button');
-                item.type = 'button';
-                item.className = 'ag-fm-item' + (st.id === state.currentId ? ' active' : '');
-                item.innerHTML = `<span class="ag-fm-item-name"></span><span class="ag-fm-item-freq"></span>`;
-                item.querySelector('.ag-fm-item-name').textContent = st.name;
-                item.querySelector('.ag-fm-item-freq').textContent = st.freq;
-                if (st.format === 'local' || st.region === '自定') {
-                    const delBtn = document.createElement('span');
-                    delBtn.className = 'ag-fm-item-del';
-                    delBtn.textContent = '×';
-                    delBtn.title = st.format === 'local' ? '移除此本地音频' : '移除此链接';
-                    delBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        e.preventDefault();
-                        if (st.format === 'local') deleteLocalStation(st.id);
-                        else deleteCustomLink(st.id);
-                    });
-                    item.appendChild(delBtn);
+            const listKey = filtered.map((s) => `${s.id}:${s.name}:${s.freq}`).join('|') + '|' + (state.query ? '1' : '0');
+            if (listKey !== lastListKey) {
+                listEl.innerHTML = '';
+                if (filtered.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'ag-fm-empty';
+                    empty.style.cssText = 'padding:18px 8px;text-align:center;font-size:12px;color:var(--ag-fm-muted,#8a867d);';
+                    empty.textContent = state.query ? '未找到匹配频道，试试清空搜索词' : '当前分组暂无频道';
+                    listEl.appendChild(empty);
                 }
-                item.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    playStation(st.id);
+                for (const st of filtered) {
+                    const item = document.createElement('button');
+                    item.type = 'button';
+                    item.dataset.stationId = st.id;
+                    item.className = 'ag-fm-item' + (st.id === state.currentId ? ' active' : '');
+                    item.innerHTML = `<span class="ag-fm-item-name"></span><span class="ag-fm-item-freq"></span>`;
+                    item.querySelector('.ag-fm-item-name').textContent = st.name;
+                    item.querySelector('.ag-fm-item-freq').textContent = st.freq;
+                    if (st.format === 'local' || st.region === '自定') {
+                        const delBtn = document.createElement('span');
+                        delBtn.className = 'ag-fm-item-del';
+                        delBtn.textContent = '×';
+                        delBtn.title = st.format === 'local' ? '移除此本地音频' : '移除此链接';
+                        delBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            if (st.format === 'local') deleteLocalStation(st.id);
+                            else deleteCustomLink(st.id);
+                        });
+                        item.appendChild(delBtn);
+                    }
+                    item.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        playStation(st.id);
+                    });
+                    listEl.appendChild(item);
+                }
+                lastListKey = listKey;
+            } else {
+                listEl.querySelectorAll('.ag-fm-item').forEach((item) => {
+                    item.classList.toggle('active', item.dataset.stationId === state.currentId);
                 });
-                listEl.appendChild(item);
             }
         }
         if (window.__AG_FM_STANDALONE !== true && panelEl && triggerBtnEl) {
-            positionPanel(triggerBtnEl);
+            const curHeight = panelEl.offsetHeight;
+            if (curHeight !== lastPanelHeight) {
+                lastPanelHeight = curHeight;
+                positionPanel(triggerBtnEl);
+            }
         }
     }
 
@@ -2437,6 +2475,9 @@
             closePanel();
             return;
         }
+        lastListKey = '';
+        lastRegionsKey = '';
+        lastPanelHeight = 0;
         ensureStyles();
         panelEl = document.createElement('div');
         panelEl.id = 'ag-fm-panel';
@@ -2835,11 +2876,19 @@
             return;
         }
         mountRadioButton();
+        let mountDebounceTimer = null;
         const observer = new MutationObserver(() => {
             const existing = document.getElementById('ag-fm-trigger-btn');
-            if (!existing || existing.dataset.floating === 'true') {
-                mountRadioButton();
-            }
+            if (existing && existing.dataset.floating !== 'true') return;
+            const delay = existing ? 400 : 50;
+            if (mountDebounceTimer) return;
+            mountDebounceTimer = setTimeout(() => {
+                mountDebounceTimer = null;
+                const cur = document.getElementById('ag-fm-trigger-btn');
+                if (!cur || cur.dataset.floating === 'true') {
+                    mountRadioButton();
+                }
+            }, delay);
         });
         observer.observe(document.body, { childList: true, subtree: true });
         setInterval(() => {
