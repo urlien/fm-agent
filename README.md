@@ -96,7 +96,10 @@ fm-agent/
 ├── src/radio.js                     # 全端共享播放内核、调色盘与无障碍 UI
 ├── vendor/hls.light.min.js          # 本地内置 HLS 解码器 (v1.5.18)
 ├── build.cjs                        # 单仓构建脚本（bundle / standalone / docs demo）
-├── install.bat                      # Windows 一键菜单安装入口
+├── install.bat                      # Windows 一键菜单安装入口（CRLF）
+├── .github/                         # Issue 表单与 PR 检查清单
+├── scripts/
+│   └── check.cjs                    # 零依赖静态校验与 --live 台源探活工具
 ├── docs/
 │   ├── index.html                   # GitHub Pages 在线试听引导页
 │   ├── demo.html                    # 无心跳纯静态浏览器试听版
@@ -147,7 +150,9 @@ node adapters/electron/install.cjs --resources "<目标应用的 resources 目�
 懒得记长命令？直接用 `npm run`（零依赖，连 `npm install` 都不用跑）：
 
 ```bash
-npm run build                # 构建 dist/
+npm run build                # 构建 dist/ 与 docs/demo.html
+npm run check                # 静态校验清单、语法、产物、图片与换行符
+npm run check:live           # 静态校验 + 并发实测全部 99 台 HTTPS 可达性
 npm run install:antigravity  # 安装 / 热更新 Antigravity
 npm run install:dsh          # 安装到 DSH
 npm run launch:codex         # 启动 Codex 独立迷你浮窗
@@ -172,7 +177,7 @@ npm run launch:codex         # 启动 Codex 独立迷你浮窗
 }
 ```
 
-小要求：`hls` 需为带 CORS 头（`Access-Control-Allow-Origin: *`）的真实可用 HTTPS `.m3u8` 清单与 `.ts` 音轨；`mp3` 需为可直接通过浏览器 `<audio>` 播放的 HTTPS 音频流。改完跑一遍 `node build.cjs` 重新生成 `dist/` 和 `docs/demo.html`。
+小要求：`hls` 需为带 CORS 头（`Access-Control-Allow-Origin: *`）的真实可用 HTTPS `.m3u8` 清单与 `.ts` 音轨；`mp3` 需为可直接通过浏览器 `<audio>` 播放的 HTTPS 音频流。改完跑一遍 `node build.cjs` 与 `npm run check`（可加 `node scripts/check.cjs --live --id <slug>` 单台实测）。
 
 <table>
   <tr>

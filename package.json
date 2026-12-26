@@ -8,7 +8,7 @@
     "type": "git",
     "url": "https://github.com/urlien/fm-agent.git"
   },
-  "homepage": "https://github.com/urlien/fm-agent#readme",
+  "homepage": "https://urlien.github.io/fm-agent/",
   "keywords": [
     "antigravity",
     "codex",
@@ -22,6 +22,8 @@
   "scripts": {
     "build": "node build.cjs",
     "deploy": "node build.cjs --deploy",
+    "check": "node scripts/check.cjs",
+    "check:live": "node scripts/check.cjs --live",
     "install:antigravity": "node adapters/antigravity/install.cjs",
     "install:dsh": "node adapters/dsh/install.cjs",
     "launch:codex": "node adapters/codex/launch.cjs"

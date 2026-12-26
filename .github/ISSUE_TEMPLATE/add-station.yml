@@ -1,0 +1,50 @@
+name: 推荐电台 / 反馈失效台源
+description: 向 stations.json 推荐新的 HTTPS 稳定电台，或报告现有台源无法播放
+title: "[台源] "
+labels: ["station"]
+body:
+  - type: dropdown
+    id: action
+    attributes:
+      label: 类型
+      options:
+        - 新增电台推荐
+        - 现有台源失效修复
+    validations:
+      required: true
+  - type: input
+    id: station_name
+    attributes:
+      label: 电台名称
+      placeholder: 例如：江苏音乐广播
+    validations:
+      required: true
+  - type: input
+    id: region
+    attributes:
+      label: 所属地区 / 栏目
+      placeholder: 例如：江苏 / 央广 / 特色
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: 流格式
+      options:
+        - hls
+        - mp3
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: HTTPS 流地址
+      description: 仅接受 https:// 开头的直链（hls 需包含 #EXTM3U 且支持 CORS）
+      placeholder: https://example.com/playlist.m3u8
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: 备注（可选）
+      placeholder: 频率、风格标签、或失效报错信息

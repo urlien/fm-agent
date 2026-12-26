@@ -1,0 +1,39 @@
+name: Bug 反馈
+description: 反馈插件安装、挂载、播放或界面显示问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: client
+    attributes:
+      label: 客户端
+      options:
+        - Antigravity
+        - DSH
+        - Codex 迷你浮窗
+        - Cursor / Windsurf / 其他 Electron
+        - 独立浏览器 / 在线试听
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: 操作系统
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: 1. ... 2. ... 3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: console_error
+    attributes:
+      label: 控制台报错或日志（可选）
+      render: text

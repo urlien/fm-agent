@@ -6,6 +6,15 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f0893e' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4.9 19.1C1 15.2 1 8.8 4.9 4.9'/%3E%3Cpath d='M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%23f0893e' stroke='none'/%3E%3Cpath d='M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5'/%3E%3Cpath d='M19.1 4.9C23 8.8 23 15.2 19.1 19.1'/%3E%3C/svg%3E">
 <title>FM Agent — 在线零安装试听与多端部署</title>
 <meta name="description" content="轻量级 AI 编程客户端内置 FM 电台插件，99 个实测 HTTPS 频道、本地多格式循环、B 站收起后台播、独立调色盘，支持 Antigravity / DSH / Codex 与其他 Electron 客户端。">
+<meta property="og:title" content="FM Agent — AI 编程客户端内置迷你电台">
+<meta property="og:description" content="99 个实测 HTTPS 直播台、本地多格式循环、B 站分享文案直贴收起播，398 KB 零 CDN 依赖，在线零安装试听。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://urlien.github.io/fm-agent/">
+<meta property="og:image" content="https://urlien.github.io/fm-agent/preview-dark.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FM Agent — AI 编程客户端内置迷你电台">
+<meta name="twitter:description" content="99 个实测 HTTPS 直播台、本地多格式循环、B 站分享文案直贴收起播，支持 Antigravity / DSH / Codex 与其他 Electron 客户端。">
+<meta name="twitter:image" content="https://urlien.github.io/fm-agent/preview-dark.png">
 <style>
   :root {
     --bg: #12110f;
@@ -409,12 +418,31 @@
   }
 
   .demo-tip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     padding: 10px 14px;
     background: rgba(0, 0, 0, 0.25);
     border-top: 1px solid var(--border);
     font-size: 14px;
-    line-height: 1.65;
+    line-height: 1.6;
     color: var(--muted);
+    min-width: 0;
+  }
+
+  .demo-mascot {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    object-fit: contain;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+  }
+
+  .demo-tip p {
+    margin: 0;
+    min-width: 0;
     max-width: 36em;
   }
 
@@ -478,7 +506,7 @@
           <div class="metric-lbl">全 HTTPS 实测台</div>
         </div>
         <div class="metric">
-          <div class="metric-val green">397 KB</div>
+          <div class="metric-val green">398 KB</div>
           <div class="metric-lbl">单文件零 CDN 核心</div>
         </div>
         <div class="metric">
@@ -526,8 +554,8 @@
           <p>支持 MP3、FLAC、M4A、WAV、OGG、OPUS 等格式导入 IndexedDB，按需懒加载、自动无缝循环播放。</p>
         </article>
         <article class="feat">
-          <h2>独立调色盘不撞主题</h2>
-          <p>所有样式隔离在专属变量作用域内，内置深浅预设与毛玻璃透明度调节；浅色纸白自动切换深色文字。</p>
+          <h2>独立调色盘与键盘无障碍</h2>
+          <p>样式锁死在专属变量作用域内，浅色纸白自动切深字；完整支持 WCAG 2.2 键盘操作（Escape、Enter 与 :focus-visible 焦点环）。</p>
         </article>
       </div>
 
@@ -551,7 +579,10 @@
         <span>LIVE DEMO // 直接可点</span>
       </div>
       <iframe class="demo-frame" src="./demo.html" title="FM Agent 在线电台试听面板" allow="autoplay"></iframe>
-      <p class="demo-tip">提示：可点击“全部 (99)”展开 4 列地区抽屉、点击右上角调色盘换色，或点底栏粘贴 B 站分享文案体验。</p>
+      <div class="demo-tip">
+        <img src="./mascot/sparkle.png" width="48" height="48" alt="" class="demo-mascot">
+        <p>提示：可点“全部 (99)”展开地区抽屉、点右上角调色盘换色，或粘贴 B 站分享文案体验。</p>
+      </div>
     </aside>
   </main>
 
@@ -571,7 +602,7 @@
         codex: {
           tag: '零侵入 127.0.0.1 浮窗',
           note: '绕开 Windows 商店 MSIX 签名限制，启动无边框伴随浮窗；关闭窗口数秒后本地进程自动退出，零后台常驻。',
-          cmd: 'git clone https://github.com/urlien/fm-agent.git\ncd fm-agent\nnode adapters/codex/launch.cjs'
+          cmd: 'git clone https://github.com/urlien/fm-agent.git\ncd fm-agent\nnode adapters/codex/launch.cjs\n# macOS / Linux: sh adapters/codex/launch-radio.sh'
         },
         electron: {
           tag: '通用 Electron 注入器',

@@ -1,0 +1,315 @@
+'use strict';
+
+/**
+ * FM Agent — 零依赖仓库自检与台源校验脚本
+ * 用法:
+ *   node scripts/check.cjs                         # 静态校验 (清单/语法/产物/隐私/换行符)
+ *   node scripts/check.cjs --live                  # 静态校验 + 并发实测全部 99 台 HTTPS 可达性
+ *   node scripts/check.cjs --live --region 江苏    # 仅探活指定地区
+ *   node scripts/check.cjs --live --id <slug>      # 仅探活指定台源
+ */
+
+const fs = require('fs');
+const path = require('path');
+const { spawnSync } = require('child_process');
+
+const ROOT = path.resolve(__dirname, '..');
+const argv = process.argv.slice(2);
+const liveMode = argv.includes('--live');
+
+function getArgValue(flag) {
+  const idx = argv.indexOf(flag);
+  if (idx >= 0 && idx + 1 < argv.length) return argv[idx + 1];
+  return null;
+}
+
+const filterRegion = getArgValue('--region');
+const filterId = getArgValue('--id');
+
+const errors = [];
+const warnings = [];
+
+function fail(msg) {
+  errors.push(msg);
+  console.error(`[FAIL] ${msg}`);
+}
+
+function ok(msg) {
+  console.log(`[OK]   ${msg}`);
+}
+
+function readText(rel) {
+  return fs.readFileSync(path.join(ROOT, rel), 'utf8');
+}
+
+function readBytes(rel) {
+  return fs.readFileSync(path.join(ROOT, rel));
+}
+
+// 1. Validate stations.json
+let stations = [];
+try {
+  const raw = JSON.parse(readText('stations.json'));
+  if (!raw || !Array.isArray(raw.stations) || raw.stations.length === 0) {
+    fail('stations.json: missing non-empty stations array');
+  } else {
+    stations = raw.stations;
+    const seenIds = new Set();
+    const seenUrls = new Set();
+    let stationErrs = 0;
+
+    for (const [i, st] of stations.entries()) {
+      const label = st && st.id ? `station[${st.id}]` : `station#${i}`;
+      for (const field of ['id', 'name', 'freq', 'region', 'type']) {
+        if (!st || typeof st[field] !== 'string' || !st[field].trim()) {
+          fail(`${label}: missing or empty string field "${field}"`);
+          stationErrs++;
+        }
+      }
+      if (!st || (st.format !== 'hls' && st.format !== 'mp3')) {
+        fail(`${label}: invalid format "${st && st.format}" (expected "hls" or "mp3")`);
+        stationErrs++;
+      }
+      if (!st || typeof st.url !== 'string' || !st.url.startsWith('https://')) {
+        fail(`${label}: url must start with https:// (got "${st && st.url}")`);
+        stationErrs++;
+      }
+      if (st && st.id) {
+        if (seenIds.has(st.id)) {
+          fail(`${label}: duplicate id "${st.id}"`);
+          stationErrs++;
+        }
+        seenIds.add(st.id);
+      }
+      if (st && st.url) {
+        if (seenUrls.has(st.url)) {
+          fail(`${label}: duplicate url "${st.url}"`);
+          stationErrs++;
+        }
+        seenUrls.add(st.url);
+      }
+    }
+
+    if (stationErrs === 0) {
+      const regions = new Set(stations.map((s) => s.region)).size;
+      ok(`stations.json valid (${stations.length} stations, ${regions} regions, 100% HTTPS, zero duplicates)`);
+    }
+  }
+} catch (err) {
+  fail(`stations.json: parse error - ${err.message}`);
+}
+
+// 2. Syntax check all JS/CJS files
+const JS_FILES = [
+  'src/radio.js',
+  'build.cjs',
+  'scripts/check.cjs',
+  'adapters/antigravity/install.cjs',
+  'adapters/dsh/install.cjs',
+  'adapters/electron/install.cjs',
+  'adapters/codex/launch.cjs',
+  'dist/antigravity-fm-radio.bundle.js',
+];
+
+let jsErrs = 0;
+for (const rel of JS_FILES) {
+  const full = path.join(ROOT, rel);
+  if (!fs.existsSync(full)) {
+    fail(`syntax check: missing file ${rel}`);
+    jsErrs++;
+    continue;
+  }
+  const res = spawnSync(process.execPath, ['--check', full], { encoding: 'utf8' });
+  if (res.status !== 0) {
+    fail(`syntax check failed: ${rel}\n${(res.stderr || res.stdout || '').trim()}`);
+    jsErrs++;
+  }
+}
+if (jsErrs === 0) {
+  ok(`node --check passed (${JS_FILES.length} files)`);
+}
+
+// 3. Build artifacts & docs/demo.html safety
+const ARTIFACTS = [
+  'dist/antigravity-fm-radio.bundle.js',
+  'dist/fm-radio-standalone.html',
+  'docs/demo.html',
+  'docs/index.html',
+];
+let artErrs = 0;
+for (const rel of ARTIFACTS) {
+  const full = path.join(ROOT, rel);
+  if (!fs.existsSync(full)) {
+    fail(`artifact missing: ${rel}`);
+    artErrs++;
+  } else if (fs.statSync(full).size === 0) {
+    fail(`artifact empty: ${rel}`);
+    artErrs++;
+  }
+}
+if (fs.existsSync(path.join(ROOT, 'docs/demo.html'))) {
+  const demoHtml = readText('docs/demo.html');
+  if (demoHtml.includes('/__ping') || demoHtml.includes('/__bye')) {
+    fail('docs/demo.html must not contain loopback heartbeat endpoints (/__ping or /__bye)');
+    artErrs++;
+  }
+}
+if (artErrs === 0) {
+  ok('artifacts present and docs/demo.html free of loopback heartbeat');
+}
+
+// 4. Verify README.md relative image references
+try {
+  const readme = readText('README.md');
+  const imgMatches = [...readme.matchAll(/src="([^"]+)"/g)].map((m) => m[1]);
+  const localImgs = [...new Set(imgMatches.filter((u) => !/^https?:\/\//i.test(u)))];
+  let imgErrs = 0;
+  for (const imgRel of localImgs) {
+    if (!fs.existsSync(path.join(ROOT, imgRel))) {
+      fail(`README.md references missing image: ${imgRel}`);
+      imgErrs++;
+    }
+  }
+  if (imgErrs === 0) {
+    ok(`README.md local images verified (${localImgs.length} assets)`);
+  }
+} catch (err) {
+  fail(`README.md check failed: ${err.message}`);
+}
+
+// 5. Cross-platform line ending hygiene
+let eolErrs = 0;
+const lfFiles = ['adapters/codex/launch-radio.sh'];
+for (const rel of lfFiles) {
+  if (!fs.existsSync(path.join(ROOT, rel))) {
+    fail(`line-ending check: missing ${rel}`);
+    eolErrs++;
+    continue;
+  }
+  if (readBytes(rel).includes(13)) {
+    fail(`${rel}: contains CR (CRLF); shell scripts must use LF`);
+    eolErrs++;
+  }
+}
+const crlfFiles = ['install.bat', 'adapters/codex/打开迷你电台.cmd'];
+for (const rel of crlfFiles) {
+  if (!fs.existsSync(path.join(ROOT, rel))) {
+    fail(`line-ending check: missing ${rel}`);
+    eolErrs++;
+    continue;
+  }
+  const buf = readBytes(rel);
+  let hasCRLF = false;
+  let loneLF = false;
+  for (let i = 0; i < buf.length; i++) {
+    if (buf[i] === 10) {
+      if (i > 0 && buf[i - 1] === 13) hasCRLF = true;
+      else loneLF = true;
+    }
+  }
+  if (!hasCRLF || loneLF) {
+    fail(`${rel}: must use CRLF line endings (hasCRLF=${hasCRLF}, loneLF=${loneLF})`);
+    eolErrs++;
+  }
+}
+if (eolErrs === 0) {
+  ok('line endings verified (LF for .sh, CRLF for .bat/.cmd)');
+}
+
+async function probeOne(st) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    if (st.format === 'hls') {
+      const res = await fetch(st.url, {
+        method: 'GET',
+        redirect: 'follow',
+        signal: controller.signal,
+        headers: { 'User-Agent': 'fm-agent-check/1.0' },
+      });
+      if (!res.ok) {
+        return { st, ok: false, reason: `HTTP ${res.status}` };
+      }
+      const text = await res.text();
+      if (!text.includes('#EXTM3U')) {
+        return { st, ok: false, reason: 'missing #EXTM3U header' };
+      }
+      return { st, ok: true };
+    } else {
+      const res = await fetch(st.url, {
+        method: 'GET',
+        redirect: 'follow',
+        signal: controller.signal,
+        headers: {
+          'Range': 'bytes=0-1023',
+          'User-Agent': 'fm-agent-check/1.0',
+        },
+      });
+      const validStatus = res.status === 200 || res.status === 206;
+      try { controller.abort(); } catch (_) {}
+      if (!validStatus) {
+        return { st, ok: false, reason: `HTTP ${res.status}` };
+      }
+      return { st, ok: true };
+    }
+  } catch (err) {
+    return { st, ok: false, reason: err.name === 'AbortError' ? 'timeout (8s)' : err.message };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function runLiveProbes() {
+  let targets = stations;
+  if (filterRegion) targets = targets.filter((s) => s.region === filterRegion);
+  if (filterId) targets = targets.filter((s) => s.id === filterId);
+
+  if (targets.length === 0) {
+    fail(`live probe: no stations matched filters (region=${filterRegion || '*'}, id=${filterId || '*'})`);
+    return;
+  }
+
+  console.log(`\n[*] Probing ${targets.length} HTTPS station(s) with concurrency 12...`);
+  const concurrency = 12;
+  let idx = 0;
+  let passCount = 0;
+  const failures = [];
+
+  async function worker() {
+    while (idx < targets.length) {
+      const cur = targets[idx++];
+      const res = await probeOne(cur);
+      if (res.ok) passCount++;
+      else failures.push(res);
+    }
+  }
+
+  const workers = [];
+  for (let w = 0; w < Math.min(concurrency, targets.length); w++) {
+    workers.push(worker());
+  }
+  await Promise.all(workers);
+
+  if (failures.length === 0) {
+    ok(`live probe: ${passCount}/${targets.length} OK, 0 failed`);
+  } else {
+    for (const f of failures) {
+      fail(`live probe [${f.st.id}] ${f.st.name} (${f.st.region}/${f.st.format}): ${f.reason}`);
+    }
+    console.error(`[FAIL] live probe summary: ${passCount}/${targets.length} OK, ${failures.length} failed`);
+  }
+}
+
+(async () => {
+  if (liveMode && stations.length > 0) {
+    await runLiveProbes();
+  }
+  if (warnings.length > 0) {
+    console.warn(`Warnings: ${warnings.length}`);
+  }
+  if (errors.length > 0) {
+    console.error(`\nCheck failed with ${errors.length} error(s).`);
+    process.exit(1);
+  }
+  console.log('\nAll checks passed.');
+})();
