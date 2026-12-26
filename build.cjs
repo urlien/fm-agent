@@ -39,16 +39,41 @@ const bundle = [
 ].join('\n');
 
 const safeInlineJs = bundle.replace(/<\/script/gi, '<\\/script');
-const standaloneHtml = `<!doctype html>
+const faviconData = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f0893e' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4.9 19.1C1 15.2 1 8.8 4.9 4.9'/%3E%3Cpath d='M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%23f0893e' stroke='none'/%3E%3Cpath d='M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5'/%3E%3Cpath d='M19.1 4.9C23 8.8 23 15.2 19.1 19.1'/%3E%3C/svg%3E";
+const loopbackPingScript = `<script>
+// Keep-alive ping when served by local loopback companion launcher (zero background daemon after window closes)
+(() => {
+  if (location.protocol !== 'http:' || (location.hostname !== '127.0.0.1' && location.hostname !== 'localhost')) return;
+  const ping = () => fetch('/__ping', { method: 'POST', keepalive: true }).catch(() => {});
+  ping();
+  setInterval(ping, 4000);
+  window.addEventListener('beforeunload', () => {
+    try { navigator.sendBeacon('/__bye'); } catch (_) {}
+  });
+})();
+</script>`;
+function buildStandaloneHtml(withLoopback) {
+  return `<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="${faviconData}">
 <title>FM Agent Radio</title>
 <style>
-  html, body {
+  html {
     margin: 0;
     padding: 0;
+    width: 100%;
+    min-height: 100%;
+    background: #1a1917;
+    color: #eceae4;
+    overflow-x: hidden;
+  }
+  body {
+    margin: 0;
+    padding: 8px;
+    width: 100%;
     min-height: 100vh;
     background: #1a1917;
     color: #eceae4;
@@ -60,9 +85,6 @@ const standaloneHtml = `<!doctype html>
     box-sizing: border-box;
     transition: background-color 0.18s ease;
   }
-  body {
-    padding: 8px;
-  }
 </style>
 </head>
 <body>
@@ -70,27 +92,25 @@ const standaloneHtml = `<!doctype html>
 <script>
 ${safeInlineJs}
 </script>
-<script>
-// Keep-alive ping when served by local loopback companion launcher (zero background daemon after window closes)
-(() => {
-  if (location.protocol !== 'http:' || (location.hostname !== '127.0.0.1' && location.hostname !== 'localhost')) return;
-  const ping = () => fetch('/__ping', { method: 'POST', keepalive: true }).catch(() => {});
-  ping();
-  setInterval(ping, 4000);
-  window.addEventListener('beforeunload', () => {
-    try { navigator.sendBeacon('/__bye'); } catch (_) {}
-  });
-})();
-</script>
+${withLoopback ? loopbackPingScript : ''}
 </body>
 </html>
 `;
+}
+const standaloneHtml = buildStandaloneHtml(true);
 
 fs.mkdirSync(distDir, { recursive: true });
 fs.writeFileSync(outPath, bundle, 'utf8');
 fs.writeFileSync(standalonePath, standaloneHtml, 'utf8');
 console.log(`[+] Built ${outPath} (${(Buffer.byteLength(bundle, 'utf8') / 1024).toFixed(1)} KB, ${stations.length} stations)`);
 console.log(`[+] Built ${standalonePath} (${(Buffer.byteLength(standaloneHtml, 'utf8') / 1024).toFixed(1)} KB)`);
+
+const docsDir = path.join(baseDir, 'docs');
+if (fs.existsSync(docsDir)) {
+  const demoHtmlPath = path.join(docsDir, 'demo.html');
+  fs.writeFileSync(demoHtmlPath, buildStandaloneHtml(false), 'utf8');
+  console.log(`[+] Synced live demo: ${demoHtmlPath}`);
+}
 
 function findAntigravityResources() {
   const envDir = process.env.ANTIGRAVITY_DIR;

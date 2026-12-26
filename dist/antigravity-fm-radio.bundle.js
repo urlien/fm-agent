@@ -1,5 +1,5 @@
 // FM Agent Portable Radio Bundle v6
-// Built: 2026-12-26T21:50:05.970Z | Stations: 99
+// Built: 2026-12-26T22:26:05.288Z | Stations: 99
 (() => {
   window.__AG_FM_STATIONS = [
   {
@@ -2289,6 +2289,20 @@
                 background: var(--ag-fm-surface, rgba(255, 255, 255, 0.06));
                 color: var(--ag-fm-accent, #f0893e);
             }
+            #ag-fm-panel :focus-visible,
+            #ag-fm-trigger-btn:focus-visible,
+            #ag-fm-bili-host button:focus-visible {
+                outline: 2px solid var(--ag-fm-accent, #f0893e);
+                outline-offset: 1px;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                #ag-fm-panel,
+                #ag-fm-trigger-btn .ag-fm-dot,
+                .ag-fm-led[data-state="loading"] {
+                    animation: none !important;
+                    transition: none !important;
+                }
+            }
         `;
         document.head.appendChild(style);
     }
@@ -2445,12 +2459,20 @@
                         const delBtn = document.createElement('span');
                         delBtn.className = 'ag-fm-item-del';
                         delBtn.textContent = '×';
+                        delBtn.setAttribute('role', 'button');
+                        delBtn.tabIndex = 0;
+                        const delLabel = st.format === 'local' ? `移除本地音频 ${st.name}` : `移除链接 ${st.name}`;
                         delBtn.title = st.format === 'local' ? '移除此本地音频' : '移除此链接';
-                        delBtn.addEventListener('click', (e) => {
+                        delBtn.setAttribute('aria-label', delLabel);
+                        const doDelete = (e) => {
                             e.stopPropagation();
                             e.preventDefault();
                             if (st.format === 'local') deleteLocalStation(st.id);
                             else deleteCustomLink(st.id);
+                        };
+                        delBtn.addEventListener('click', doDelete);
+                        delBtn.addEventListener('keydown', (e) => {
+                            if (e.key === 'Enter' || e.key === ' ') doDelete(e);
                         });
                         item.appendChild(delBtn);
                     }
@@ -2502,7 +2524,7 @@
         panelEl.setAttribute('aria-label', 'FM 电台');
         panelEl.innerHTML = `
             <div class="ag-fm-head">
-                <div class="ag-fm-kicker"><span class="ag-fm-led"></span><span>AUDIO //</span><span class="ag-fm-badge"></span></div>
+                <div class="ag-fm-kicker"><span class="ag-fm-led" aria-hidden="true"></span><span>AUDIO //</span><span class="ag-fm-badge" role="status" aria-live="polite"></span></div>
                 <div class="ag-fm-head-actions">
                     <button type="button" class="ag-fm-ic-btn ag-fm-palette-btn" title="自定义面板颜色与透明度">${ICONS.palette}</button>
                     <button type="button" class="ag-fm-ic-btn ag-fm-close" aria-label="关闭" title="关闭">${ICONS.close}</button>
@@ -2866,7 +2888,12 @@
 
     document.addEventListener('keydown', (e) => {
         if (window.__AG_FM_STANDALONE === true) return;
-        if (e.key === 'Escape' && panelEl) closePanel();
+        if (e.key === 'Escape' && panelEl) {
+            closePanel();
+            if (triggerBtnEl && typeof triggerBtnEl.focus === 'function') {
+                triggerBtnEl.focus();
+            }
+        }
     });
 
     window.addEventListener('resize', () => {
