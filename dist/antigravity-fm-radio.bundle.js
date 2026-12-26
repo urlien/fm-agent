@@ -1,5 +1,5 @@
 // FM Agent Portable Radio Bundle v6
-// Built: 2026-12-26T21:43:01.332Z | Stations: 99
+// Built: 2026-12-26T21:50:05.970Z | Stations: 99
 (() => {
   window.__AG_FM_STATIONS = [
   {
@@ -1124,9 +1124,12 @@
         state.currentId = BUILTIN_STATIONS[0].id;
     }
 
+    let localDbPromise = null;
     function openLocalDB() {
-        return new Promise((resolve, reject) => {
+        if (localDbPromise) return localDbPromise;
+        localDbPromise = new Promise((resolve, reject) => {
             if (!window.indexedDB) {
+                localDbPromise = null;
                 reject(new Error('IndexedDB unavailable'));
                 return;
             }
@@ -1137,9 +1140,21 @@
                     db.createObjectStore(LOCAL_DB_STORE, { keyPath: 'id' });
                 }
             };
-            req.onsuccess = (e) => resolve(e.target.result);
-            req.onerror = () => reject(req.error);
+            req.onsuccess = (e) => {
+                const db = e.target.result;
+                db.onclose = () => { localDbPromise = null; };
+                db.onversionchange = () => {
+                    try { db.close(); } catch (_) {}
+                    localDbPromise = null;
+                };
+                resolve(db);
+            };
+            req.onerror = () => {
+                localDbPromise = null;
+                reject(req.error);
+            };
         });
+        return localDbPromise;
     }
 
     const EXT_MIME_MAP = {
@@ -1241,7 +1256,7 @@
             state.region = '本地';
             state.regionsOpen = false;
             syncUI();
-            if (!state.playing && added.length > 0) {
+            if (added.length > 0) {
                 playStation(added[0].id);
             }
         } catch (e) {
@@ -1697,7 +1712,9 @@
         const list = getFilteredStations();
         if (!list.length) return;
         const idx = list.findIndex((s) => s.id === state.currentId);
-        const nextIdx = idx < 0 ? 0 : (idx + delta + list.length) % list.length;
+        const nextIdx = idx < 0
+            ? (delta < 0 ? list.length - 1 : 0)
+            : (idx + delta + list.length) % list.length;
         playStation(list[nextIdx].id);
     }
 
