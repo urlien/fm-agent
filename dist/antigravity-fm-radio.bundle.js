@@ -1,5 +1,5 @@
 // FM Agent Portable Radio Bundle v6
-// Built: 2026-12-27T14:58:35.015Z | Stations: 99
+// Built: 2026-12-27T15:27:37.480Z | Stations: 99
 // Includes vendored hls.js v1.5.18 (Apache-2.0, https://github.com/video-dev/hls.js) — see THIRD_PARTY_LICENSES.md
 (() => {
   window.__AG_FM_STATIONS = [
@@ -962,20 +962,53 @@
         return (0.299 * r + 0.587 * g + 0.114 * b) > 168;
     }
 
+    function srgbLuminance(hex) {
+        const { r, g, b } = hexToRgb(hex);
+        const chan = [r, g, b].map((v) => {
+            const c = v / 255;
+            return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * chan[0] + 0.7152 * chan[1] + 0.0722 * chan[2];
+    }
+
+    function contrastRatio(hexA, hexB) {
+        const l1 = srgbLuminance(hexA);
+        const l2 = srgbLuminance(hexB);
+        const hi = Math.max(l1, l2);
+        const lo = Math.min(l1, l2);
+        return (hi + 0.05) / (lo + 0.05);
+    }
+
+    function ensureReadableAccent(accentHex, bgHex, minRatio = 4.6) {
+        if (!isLightHex(bgHex)) return accentHex;
+        let { r, g, b } = hexToRgb(accentHex);
+        const toHex = () => '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+        let candidate = toHex();
+        for (let i = 0; i < 18 && contrastRatio(candidate, bgHex) < minRatio; i++) {
+            r = Math.floor(r * 0.86);
+            g = Math.floor(g * 0.86);
+            b = Math.floor(b * 0.86);
+            candidate = toHex();
+        }
+        return candidate;
+    }
+
     function applyPanelTheme(el) {
         if (!el) return;
         const { bg, accent, opacity } = state.theme;
         const bgRgb = hexToRgb(bg);
         const acRgb = hexToRgb(accent);
         const light = isLightHex(bg);
+        const accentText = ensureReadableAccent(accent, bg, 4.6);
         el.style.setProperty('--ag-fm-bg', `rgba(${bgRgb.r}, ${bgRgb.g}, ${bgRgb.b}, ${opacity})`);
         el.style.setProperty('--ag-fm-bar-bg', light ? 'rgba(15, 23, 42, 0.05)' : 'rgba(0, 0, 0, 0.24)');
         el.style.setProperty('--ag-fm-fg', light ? '#181715' : '#eceae4');
-        el.style.setProperty('--ag-fm-muted', light ? '#6f6b63' : '#8a867d');
+        el.style.setProperty('--ag-fm-muted', light ? '#57534c' : '#8a867d');
         el.style.setProperty('--ag-fm-border', light ? 'rgba(24, 23, 21, 0.14)' : 'rgba(255, 255, 255, 0.11)');
         el.style.setProperty('--ag-fm-surface', light ? 'rgba(24, 23, 21, 0.05)' : 'rgba(255, 255, 255, 0.055)');
         el.style.setProperty('--ag-fm-surface-hover', light ? 'rgba(24, 23, 21, 0.1)' : 'rgba(255, 255, 255, 0.11)');
         el.style.setProperty('--ag-fm-accent', accent);
+        el.style.setProperty('--ag-fm-accent-text', accentText);
         el.style.setProperty('--ag-fm-accent-bg', `rgba(${acRgb.r}, ${acRgb.g}, ${acRgb.b}, ${light ? 0.14 : 0.15})`);
         el.style.setProperty('--ag-fm-accent-border', `rgba(${acRgb.r}, ${acRgb.g}, ${acRgb.b}, 0.48)`);
         el.style.setProperty('--ag-fm-play-bg', accent);
@@ -1297,6 +1330,7 @@
     let audioEl = null;
     let hlsInstance = null;
     let loadTimeout = null;
+    let stallTimeout = null;
     let panelEl = null;
     let triggerBtnEl = null;
     let attemptToken = 0;
@@ -1369,6 +1403,7 @@
         audioEl.addEventListener('playing', () => {
             if (!activeAudioToken || activeAudioToken !== attemptToken) return;
             clearLoadTimeout();
+            clearStallTimeout();
             state.playing = true;
             state.status = 'playing';
             const cur = getCurrentStation();
@@ -1382,11 +1417,23 @@
                 state.status = 'loading';
                 state.statusText = '缓冲中';
                 syncUI();
+                clearStallTimeout();
+                const token = activeAudioToken;
+                stallTimeout = setTimeout(() => {
+                    if (!token || token !== attemptToken) return;
+                    if (state.status === 'loading') {
+                        state.playing = false;
+                        state.status = 'error';
+                        state.statusText = '流已中断';
+                        syncUI();
+                    }
+                }, 18000);
             }
         });
 
         audioEl.addEventListener('pause', () => {
             if (!activeAudioToken || activeAudioToken !== attemptToken) return;
+            clearStallTimeout();
             if (state.status !== 'loading' && state.status !== 'error') {
                 state.playing = false;
                 state.status = 'idle';
@@ -1402,6 +1449,14 @@
         if (loadTimeout) {
             clearTimeout(loadTimeout);
             loadTimeout = null;
+        }
+        clearStallTimeout();
+    }
+
+    function clearStallTimeout() {
+        if (stallTimeout) {
+            clearTimeout(stallTimeout);
+            stallTimeout = null;
         }
     }
 
@@ -1868,7 +1923,7 @@
                 white-space: nowrap;
                 color: var(--ag-fm-muted, #8a867d);
             }
-            .ag-fm-badge[data-state="playing"] { color: var(--ag-fm-accent, #f0893e); }
+            .ag-fm-badge[data-state="playing"] { color: var(--ag-fm-accent-text, var(--ag-fm-accent, #f0893e)); }
             .ag-fm-badge[data-state="loading"] { color: #fbbf24; }
             .ag-fm-badge[data-state="error"] { color: #f87171; }
             .ag-fm-head-actions {
@@ -1896,7 +1951,7 @@
                 background: var(--ag-fm-surface-hover, rgba(255, 255, 255, 0.1));
             }
             .ag-fm-ic-btn.active {
-                color: var(--ag-fm-accent, #f0893e);
+                color: var(--ag-fm-accent-text, var(--ag-fm-accent, #f0893e));
                 border-color: var(--ag-fm-accent-border, rgba(240, 137, 62, 0.45));
                 background: var(--ag-fm-accent-bg, rgba(240, 137, 62, 0.15));
             }
@@ -1924,7 +1979,7 @@
             .ag-fm-sub {
                 font-family: "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
                 font-size: 11px;
-                color: var(--ag-fm-accent, #f0893e);
+                color: var(--ag-fm-accent-text, var(--ag-fm-accent, #f0893e));
                 white-space: nowrap;
                 flex-shrink: 0;
             }
@@ -1954,7 +2009,7 @@
             }
             .ag-fm-btn:hover {
                 border-color: var(--ag-fm-accent-border, rgba(240, 137, 62, 0.45));
-                color: var(--ag-fm-accent, #f0893e);
+                color: var(--ag-fm-accent-text, var(--ag-fm-accent, #f0893e));
             }
             .ag-fm-btn:active { transform: scale(0.95); }
             .ag-fm-btn-play {
@@ -2095,7 +2150,7 @@
                 border-radius: 4px;
                 border: 1px solid var(--ag-fm-accent-border, rgba(240, 137, 62, 0.45));
                 background: var(--ag-fm-accent-bg, rgba(240, 137, 62, 0.15));
-                color: var(--ag-fm-accent, #f0893e);
+                color: var(--ag-fm-accent-text, var(--ag-fm-accent, #f0893e));
                 font-size: 12px;
                 cursor: pointer;
                 white-space: nowrap;
@@ -2159,7 +2214,7 @@
             .ag-fm-tab.active {
                 background: var(--ag-fm-accent-bg, rgba(240, 137, 62, 0.16));
                 border-color: var(--ag-fm-accent-border, rgba(240, 137, 62, 0.48));
-                color: var(--ag-fm-accent, #f0893e);
+                color: var(--ag-fm-accent-text, var(--ag-fm-accent, #f0893e));
                 opacity: 1;
             }
 
@@ -2210,7 +2265,7 @@
                 font-variant-numeric: tabular-nums;
             }
             .ag-fm-item.active .ag-fm-item-freq {
-                color: var(--ag-fm-accent, #f0893e);
+                color: var(--ag-fm-accent-text, var(--ag-fm-accent, #f0893e));
             }
             .ag-fm-item-del {
                 background: transparent;
@@ -2225,7 +2280,9 @@
                 flex-shrink: 0;
                 transition: opacity 0.12s ease, color 0.12s ease;
             }
-            .ag-fm-item:hover .ag-fm-item-del { opacity: 0.65; }
+            .ag-fm-item:hover .ag-fm-item-del,
+            .ag-fm-item:focus-within .ag-fm-item-del,
+            .ag-fm-item-del:focus-visible { opacity: 0.78; }
             .ag-fm-item-del:hover { opacity: 1 !important; color: #f87171; }
 
             .ag-fm-link-box {
@@ -2288,7 +2345,7 @@
             }
             .ag-fm-foot-btn:hover, .ag-fm-foot-btn.active {
                 background: var(--ag-fm-surface, rgba(255, 255, 255, 0.06));
-                color: var(--ag-fm-accent, #f0893e);
+                color: var(--ag-fm-accent-text, var(--ag-fm-accent, #f0893e));
             }
             #ag-fm-panel :focus-visible,
             #ag-fm-trigger-btn:focus-visible,
@@ -2367,14 +2424,27 @@
         if (linkBtn) linkBtn.classList.toggle('active', state.linkBoxOpen);
         if (titleEl) titleEl.textContent = current ? current.name : '暂无电台';
         if (subEl) subEl.textContent = current ? `${current.freq} / ${current.region}` : '';
+        const isBusy = state.playing || state.status === 'loading';
+        const isBiliActive = Boolean(current && current.format === 'bili' && isBusy);
         if (playBtn) {
-            const isBusy = state.playing || state.status === 'loading';
             playBtn.innerHTML = isBusy ? ICONS.pause : ICONS.play;
-            playBtn.title = isBusy ? '暂停' : '播放';
+            playBtn.title = isBiliActive ? '停止并关闭 B 站小窗' : (isBusy ? '暂停' : '播放');
         }
-        if (muteBtn) muteBtn.innerHTML = (state.muted || state.volume === 0) ? ICONS.volOff : ICONS.volOn;
-        if (slider) slider.value = String(Math.round((state.muted ? 0 : state.volume) * 100));
-        if (pctEl) pctEl.textContent = `${Math.round((state.muted ? 0 : state.volume) * 100)}%`;
+        if (muteBtn) {
+            muteBtn.innerHTML = (state.muted || state.volume === 0) ? ICONS.volOff : ICONS.volOn;
+            muteBtn.disabled = isBiliActive;
+            muteBtn.style.opacity = isBiliActive ? '0.35' : '';
+            muteBtn.style.cursor = isBiliActive ? 'not-allowed' : '';
+        }
+        if (slider) {
+            slider.value = String(Math.round((state.muted ? 0 : state.volume) * 100));
+            slider.disabled = isBiliActive;
+            slider.style.opacity = isBiliActive ? '0.35' : '';
+            slider.style.cursor = isBiliActive ? 'not-allowed' : '';
+        }
+        if (pctEl) pctEl.textContent = isBiliActive ? '小窗' : `${Math.round((state.muted ? 0 : state.volume) * 100)}%`;
+        const volWrap = panelEl.querySelector('.ag-fm-vol');
+        if (volWrap) volWrap.title = isBiliActive ? 'B 站音量请在小窗内调节' : '';
 
         if (regionToggle && regionLabel) {
             regionToggle.setAttribute('aria-expanded', state.regionsOpen ? 'true' : 'false');

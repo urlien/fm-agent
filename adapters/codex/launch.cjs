@@ -84,9 +84,19 @@ function checkExistingHealth(port) {
 
 async function startServerOnAvailablePort(startPort) {
   let html = fs.readFileSync(htmlPath, 'utf8');
+  let activePort = startPort;
   let lastSeen = Date.now();
   let hadClient = false;
   let byeTimer = null;
+
+  function renderHtml() {
+    let out = html;
+    if (activePort !== startPort) {
+      const warnBanner = `<div id="ag-fm-port-warn" role="status" style="width:100%;max-width:340px;margin:0 auto 8px;padding:7px 10px;border-radius:6px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.45);color:#fde68a;font-size:11.5px;line-height:1.45;box-sizing:border-box;">端口 ${startPort} 被占用，已改用 ${activePort}。原端口下的本地歌单需释放 ${startPort} 后可见。</div>`;
+      out = out.replace('<body>', `<body>\n${warnBanner}`);
+    }
+    return out;
+  }
 
   const server = http.createServer((req, res) => {
     const urlPath = (req.url || '/').split('?')[0];
@@ -127,7 +137,7 @@ async function startServerOnAvailablePort(startPort) {
     if (urlPath === '/' || urlPath === '/index.html') {
       try { html = fs.readFileSync(htmlPath, 'utf8'); } catch (_) {}
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-      res.end(html);
+      res.end(renderHtml());
       return;
     }
     res.writeHead(404);
@@ -152,6 +162,7 @@ async function startServerOnAvailablePort(startPort) {
         server.once('error', onErr);
         server.listen(p, '127.0.0.1', () => {
           server.removeListener('error', onErr);
+          activePort = p;
           resolve();
         });
       });
@@ -176,6 +187,9 @@ async function startServerOnAvailablePort(startPort) {
   const { port } = await startServerOnAvailablePort(preferredPort);
   const url = `http://127.0.0.1:${port}/`;
   console.log(`[+] FM Agent 独立浮窗服务已就绪: ${url}`);
+  if (port !== preferredPort) {
+    console.warn(`[!] 原端口 ${preferredPort} 被占用，已临时切换到 ${port}；浏览器按端口隔离 IndexedDB，释放 ${preferredPort} 后可恢复原本地歌单。`);
+  }
   if (!noOpen) {
     const launcher = openMiniWindow(url);
     console.log(`[+] 已启动迷你浮窗 (${path.basename(launcher)})，关闭浮窗后服务将自动退出。`);

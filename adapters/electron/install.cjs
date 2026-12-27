@@ -1,12 +1,14 @@
 'use strict';
 
 /**
- * FM Agent — 通用 Electron AI 客户端无损 ASAR 安装 / 卸载器
- * 支持任意可写 Electron 应用（Antigravity 原版 / DSH / Cursor / Windsurf / Claude Desktop / Cherry Studio 等）
+ * FM Agent — 共享无损 ASAR 安装 / 卸载引擎
+ * 供 Antigravity（Mode B 原版无损注入）与 DSH（实验性）共用。
  * - 零依赖直接解析与重写 app.asar（保留未修改文件的 integrity 与 unpacked 标记）
  * - 自动读取 app.asar 内 package.json 的 main 字段，自动识别主进程入口
  * - 首次写入前自动备份 app.asar.fm-agent-backup
  * - 运行时动态读取 resources/fm-radio/fm-radio.bundle.js，后续升级电台免重打 ASAR
+ * - 仅注入本地主应用窗口（过滤外部 https 登录/网页弹窗与 DevTools）
+ * - 不支持启用 ASAR 完整性校验（Electron Fuses）的签名客户端
  *
  * 用法:
  *   node adapters/electron/install.cjs --resources <resourcesDir> [--name <AppName>] [--dry-run] [--uninstall]
@@ -152,18 +154,29 @@ function resolveMainEntry(asarPath) {
 }
 
 function isProcessRunning(appName) {
-  if (process.platform !== 'win32' || !appName) return false;
+  if (!appName) return false;
   const names = String(appName)
     .split(',')
     .map((s) => s.trim().replace(/[^a-z0-9._-]/gi, ''))
     .filter(Boolean);
   if (!names.length) return false;
-  try {
-    const out = execSync('tasklist /NH', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
-    return names.some((n) => new RegExp(`(^|\\r?\\n)${n}[^\\r\\n]*\\.exe`, 'i').test(out));
-  } catch (_) {
-    return false;
+  if (process.platform === 'win32') {
+    try {
+      const out = execSync('tasklist /NH', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+      return names.some((n) => new RegExp(`(^|\\r?\\n)${n}[^\\r\\n]*\\.exe`, 'i').test(out));
+    } catch (_) {
+      return false;
+    }
   }
+  for (const n of names) {
+    try {
+      execFileSync('pgrep', ['-fi', n], { stdio: 'ignore' });
+      return true;
+    } catch (err) {
+      if (err && err.code === 'ENOENT') return false;
+    }
+  }
+  return false;
 }
 
 function buildHookSnippet(isEsm) {
@@ -179,6 +192,9 @@ ${MARKER_START}
         wc.on('dom-ready', () => {
           try {
             if (wc.isDestroyed && wc.isDestroyed()) return;
+            if (wc.getType && wc.getType() !== 'window') return;
+            const url = typeof wc.getURL === 'function' ? String(wc.getURL() || '') : '';
+            if (!/^(file:|app:|vscode-file:|vscode-webview:|http:\\/\\/(127\\.0\\.0\\.1|localhost)(:|\\/|$))/i.test(url)) return;
             const bundleFile = path_.join(process.resourcesPath, 'fm-radio', 'fm-radio.bundle.js');
             if (fs_.existsSync(bundleFile)) {
               const code = fs_.readFileSync(bundleFile, 'utf8');
@@ -206,6 +222,9 @@ ${MARKER_START}
         wc.on('dom-ready', () => {
           try {
             if (wc.isDestroyed && wc.isDestroyed()) return;
+            if (wc.getType && wc.getType() !== 'window') return;
+            const url = typeof wc.getURL === 'function' ? String(wc.getURL() || '') : '';
+            if (!/^(file:|app:|vscode-file:|vscode-webview:|http:\\/\\/(127\\.0\\.0\\.1|localhost)(:|\\/|$))/i.test(url)) return;
             const bundleFile = path_.join(process.resourcesPath, 'fm-radio', 'fm-radio.bundle.js');
             if (fs_.existsSync(bundleFile)) {
               const code = fs_.readFileSync(bundleFile, 'utf8');

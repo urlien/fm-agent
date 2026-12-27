@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f0893e' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4.9 19.1C1 15.2 1 8.8 4.9 4.9'/%3E%3Cpath d='M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%23f0893e' stroke='none'/%3E%3Cpath d='M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5'/%3E%3Cpath d='M19.1 4.9C23 8.8 23 15.2 19.1 19.1'/%3E%3C/svg%3E">
 <title>FM Agent — 在线零安装试听与多端部署</title>
-<meta name="description" content="轻量级 AI 编程客户端内置 FM 电台插件，99 个实测 HTTPS 频道、本地多格式循环、B 站收起后台播、独立调色盘；实测支持 Antigravity 与 Codex，并提供 DSH 及其他 Electron 客户端实验性脚本。">
+<meta name="description" content="轻量级 AI 编程客户端内置 FM 电台插件，99 个 HTTPS 频道、本地多格式循环、B 站收起后台播、独立调色盘；实测支持 Antigravity 与 Codex，并提供 DSH 实验性脚本。">
 <meta property="og:title" content="FM Agent — AI 编程客户端内置迷你电台">
 <meta property="og:description" content="99 个实测 HTTPS 直播台、本地多格式循环、B 站分享文案直贴收起播，398 KB 零 CDN 依赖，在线零安装试听。">
 <meta property="og:type" content="website">
@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://urlien.github.io/fm-agent/preview-dark.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="FM Agent — AI 编程客户端内置迷你电台">
-<meta name="twitter:description" content="99 个实测 HTTPS 直播台、本地多格式循环、B 站分享文案直贴收起播，支持 Antigravity / DSH / Codex 与其他 Electron 客户端。">
+<meta name="twitter:description" content="99 个 HTTPS 直播台、本地多格式循环、B 站分享文案直贴收起播，一仓三用支持 Antigravity / DSH（实验性）/ Codex。">
 <meta name="twitter:image" content="https://urlien.github.io/fm-agent/preview-dark.png">
 <style>
   :root {
@@ -503,7 +503,7 @@
       <div class="metrics" aria-label="核心规格">
         <div class="metric">
           <div class="metric-val">99</div>
-          <div class="metric-lbl">全 HTTPS 实测台</div>
+          <div class="metric-lbl">HTTPS 广播台源</div>
         </div>
         <div class="metric">
           <div class="metric-val green">398 KB</div>
@@ -526,9 +526,8 @@
         </div>
         <div class="tablist" role="tablist" aria-label="选择客户端">
           <button type="button" class="tab" role="tab" aria-selected="true" data-host="antigravity">Antigravity</button>
-          <button type="button" class="tab" role="tab" aria-selected="false" data-host="dsh">DSH</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-host="dsh">DSH (实验性)</button>
           <button type="button" class="tab" role="tab" aria-selected="false" data-host="codex">Codex 浮窗</button>
-          <button type="button" class="tab" role="tab" aria-selected="false" data-host="electron">其他 Electron</button>
         </div>
         <div class="cmd-wrap" role="tabpanel">
           <p class="cmd-note" id="cmd-note"></p>
@@ -554,8 +553,8 @@
           <p>支持 MP3、FLAC、M4A、WAV、OGG、OPUS 等格式导入 IndexedDB，按需懒加载、自动无缝循环播放。</p>
         </article>
         <article class="feat">
-          <h2>独立调色盘与键盘无障碍</h2>
-          <p>样式锁死在专属变量作用域内，浅色纸白自动切深字；完整支持 WCAG 2.2 键盘操作（Escape、Enter 与 :focus-visible 焦点环）。</p>
+          <h2>独立调色盘与可读性优化</h2>
+          <p>样式锁死在专属变量作用域内，浅色纸白自动切深字并压深点缀字色保障可读性；支持 Escape 回位与键盘删除。</p>
         </article>
       </div>
 
@@ -603,11 +602,6 @@
           tag: '零侵入 127.0.0.1 浮窗',
           note: '绕开 Windows 商店 MSIX 签名限制，启动无边框伴随浮窗；关闭窗口数秒后本地进程自动退出，零后台常驻。',
           cmd: 'git clone https://github.com/urlien/fm-agent.git\ncd fm-agent\nnode adapters/codex/launch.cjs\n# macOS / Linux: sh adapters/codex/launch-radio.sh'
-        },
-        electron: {
-          tag: '实验性 · 通用 Electron 注入器',
-          note: '实验性支持：请先退出目标应用并留意自动备份。兼容无完整性校验的 Cursor、Windsurf、Claude Desktop 等可写 Electron 应用，欢迎实测反馈。',
-          cmd: 'node adapters/electron/install.cjs --resources "<目标 resources 目录>" --name "<进程名>"'
         }
       };
 

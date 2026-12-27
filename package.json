@@ -2,7 +2,7 @@
   "name": "fm-agent",
   "version": "1.0.0",
   "private": false,
-  "description": "Lightweight portable FM radio plugin for AI coding agents (Antigravity / DSH / Codex / Electron).",
+  "description": "Lightweight portable FM radio plugin for AI coding agents (Antigravity / DSH / Codex).",
   "license": "MIT",
   "repository": {
     "type": "git",
