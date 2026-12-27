@@ -82,6 +82,10 @@ call :check_node
 if errorlevel 1 exit /b 1
 node scripts\check.cjs
 set "rc=%ERRORLEVEL%"
+if not "%rc%"=="0" goto :opt5_done
+node --test scripts\sidebar.test.cjs
+set "rc=%ERRORLEVEL%"
+:opt5_done
 pause
 exit /b %rc%
 

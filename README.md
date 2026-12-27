@@ -26,20 +26,20 @@
 
 面向 **Windows** 平台的轻量级、零冲突、**一仓三用** **AI 编程客户端内置 FM 电台插件**。
 
-一份核心（~400 KB，内置 `hls.light.min.js`，零外部 CDN 依赖、零后台常驻守护进程），实测支持 **Antigravity**、**Codex（Windows 伴随浮窗）** 与独立浏览器，并提供 **DSH** 实验性注入脚本。
+一份核心（~400 KB，内置 `hls.light.min.js`，零外部 CDN 依赖），实测支持 **Antigravity**、**Codex（本地 MCP 内嵌面板 + 可选伴随浮窗）** 与独立浏览器，并提供 **DSH** 实验性注入脚本。Antigravity、DSH 与 Codex 伴随浮窗均为零常驻后台；Codex 本地 MCP 面板通过单用户命名管道共享短生命周期 `ffplay.exe` 播放进程，以支持跨对话不断播。
 
 <details>
 <summary><b>English Quick Summary</b></summary>
 
-**FM Agent** is a Windows-only lightweight (~400 KB, zero-CDN, single-repository) portable FM radio plugin focused on **Antigravity**, **DSH** (experimental), **Codex** (Windows loopback companion window), and standalone browsers.
+**FM Agent** is a Windows-only lightweight (~400 KB, zero-CDN, single-repository) portable FM radio plugin focused on **Antigravity**, **DSH** (experimental), **Codex** (local MCP inline panel + optional loopback companion window), and standalone browsers.
 
 - **99 HTTPS live radio stations** (CNR national, 24 regional groups, plus 20 curated Lo-Fi / Ambient / Synth / Blues / Jazz / Classical / Storytelling stations; live-probed before release, re-check anytime via `npm run check:live`).
 - **Local multi-format loop FM** persisted in `IndexedDB` (`MP3 / M4A / FLAC / WAV / OGG / OPUS / AAC / WEBM / MKA`).
 - **Online stream & Bilibili share-text parser** with a collapsible mini-player (`—` collapse video while audio keeps playing, `×` close).
 - **Built-in theme palette & keyboard/contrast accessibility** (auto-darkened accent text for light backgrounds ≥ 4.6:1 contrast, `:focus-visible` rings, keyboard-visible delete buttons, `Escape` focus return, `Enter/Space` actions, `prefers-reduced-motion`).
-- **Zero-intrusive Codex companion window** (`http://127.0.0.1:17891/` loopback server that exits automatically seconds after the window closes, with port-fallback warning banner) + optional native Codex Skill (`adapters/codex/skill/SKILL.md`).
+- **Dual Codex integration (zero client patching)**: (1) experimental local MCP plugin (`adapters/codex/sidebar/` + `.agents/plugins/marketplace.json`, inline panel verified visible in chat with shared Windows named-pipe `ffplay.exe` cross-chat playback for the 99 built-in HTTPS stations; independent left-sidebar placement is host-controlled/unverified), and (2) zero-intrusive loopback companion window (`http://127.0.0.1:17891/` that exits automatically seconds after the window closes, keeping local files / Bilibili / theme palette).
 
-Quick start: `npm run build` / `npm run check` / `npm run install:antigravity` / `npm run install:dsh` / `npm run launch:codex` (or double-click `install.bat` on Windows).
+Quick start: `npm run build` / `npm run check` / `npm test` / `npm run install:antigravity` / `npm run install:dsh` / `npm run launch:codex` / `npm run stop:codex-panel` (or double-click `install.bat` on Windows).
 
 </details>
 
@@ -48,22 +48,6 @@ Quick start: `npm run build` / `npm run check` / `npm run install:antigravity` /
   <img src="docs/preview-light-palette.png" width="260" alt="莱茵纸白浅色模式 + 调色盘" />
   <img src="docs/preview-bilibili.png" width="260" alt="B 站分享文案直连 + 迷你播放器" />
 </p>
-
-## Codex 侧栏插件（Windows 实验版）
-
-从仓库根目录运行以下命令。需要 Node.js 18+、支持本地插件的 Codex CLI 和 PATH 中可用的 FFmpeg（含 ffplay.exe）。
-
-```powershell
-codex plugin marketplace add (Get-Location).Path
-codex plugin add fm-radio@urlien-fm
-codex plugin list -m urlien-fm --json
-```
-
-重新打开客户端或新建本地对话，尝试「打开 FM Agent 电台面板」。插件声明了 [全局侧栏和对话面板入口](https://developers.openai.com/plugins/build/extensions)，显示位置由客户端决定。安装成功不保证宿主展示入口，也不保证能在左下角固定控件。若客户端只提供工具，可直接说「用 radio_status 查江苏新闻广播」「用 radio_control 播放 js-news-937」「停止电台」。原版伴随浮窗仍可单独使用。
-
-面板可以搜索、按地区筛选、收起、切台和调整音量。此版本只播内置直播源，本地文件、B 站与主题编辑保留在原版。切换会话或关闭面板后，后台 ffplay 继续播放。调音量会重新连接直播。每次启动播放最多运行 6 小时，退出客户端前请点「停止」。也可在仓库运行 `node adapters/codex/sidebar/audio.cjs stop`。停止后空闲控制进程自动退出。播放器通过本机命名管道共享，不开放 HTTP 端口。
-
-台表更新后运行 `npm run build` 并重新安装插件。离线测试用 `node --test scripts/sidebar.test.cjs`。卸载前先停止播放，然后运行 `codex plugin remove fm-radio@urlien-fm` 和 `codex plugin marketplace remove urlien-fm`。
 
 ## 这小家伙能干嘛？
 
@@ -89,16 +73,16 @@ codex plugin list -m urlien-fm --json
 | :--- | :--- | :--- | :--- |
 | **Antigravity** | **Mode A**：检测到 `resources/custom-theme/` 时热注入 `current.js`（`Ctrl+R` 即生效）；**Mode B**：原版客户端自动走无损 ASAR 注入 + 原版备份（仅注入本地窗口，不碰登录/外链弹窗） | 极低 / 可一键卸载 | 已实测 |
 | **DSH** | 无损 ASAR Hook 动态加载 `resources/fm-radio/fm-radio.bundle.js`，首次自动备份 `app.asar.fm-agent-backup` | 低 / 可一键卸载 | 实验性（脚本已就绪，欢迎实测反馈） |
-| **Codex** | **零侵入本地回环迷你浮窗**（`http://127.0.0.1:17891/`，`336×560` 无边框应用窗）+ 可选原生 Skill | 零侵入 | 已实测 |
+| **Codex** | **① 本地 MCP 内嵌面板（实验版）**：通过本地插件市场加载，对话内已实测可见，Windows 命名管道共享 `ffplay.exe` 实现跨对话续播（仅内置 99 台，需 FFmpeg）；<br />**② 零侵入伴随浮窗（已实测）**：`http://127.0.0.1:17891/` 无边框应用窗，保留本地音频 / B 站 / 调色盘 | 零改包 | 内嵌实验版 / 浮窗已实测 |
 | **独立浏览器** | 打开 [在线试听页](https://urlien.github.io/fm-agent/)、运行 `node adapters/codex/launch.cjs`，或直接双击 `dist/fm-radio-standalone.html` | 零侵入 | 已实测 |
 
 <table>
   <tr>
     <td width="104" align="center" valign="middle"><img src="docs/mascot/smug.png" width="88" alt="机智得意脸" /></td>
     <td>
-      <b>为什么 Codex 采用零侵入迷你浮窗？</b><br />
-      Windows 版 Codex 是 Microsoft Store MSIX 签名包（躺在 <code>C:\Program Files\WindowsApps\</code> 里受 TrustedInstaller 保护，硬改会把签名和更新一起搞炸），而 <code>~/.codex/plugins/</code> 只收 MCP / Skill 不收 UI 脚本。<br />
-      所以咱直接绕道走优雅路线——<code>adapters/codex/launch.cjs</code> 起一个轻量 <code>127.0.0.1</code> 回环伴随窗：既保住 <code>IndexedDB</code> 本地歌单和 B 站 iframe 正常跑，又带 <code>/__ping</code> + <code>/__bye</code> 心跳，<b>关窗几秒自动退出、零后台常驻</b>；再把 <code>adapters/codex/skill/</code> 丢进 Codex Skill 目录，对话里喊一声「放个 FM」就自己弹出来啦。
+      <b>为什么 Codex 提供「MCP 内嵌面板 + 伴随浮窗」双路线？</b><br />
+      Windows 版 Codex 是 Microsoft Store MSIX 签名包（位于 <code>C:\Program Files\WindowsApps\</code>，受 TrustedInstaller 保护，绝不能硬改包体）。好在官方插件体系支持本地 MCP 应用——通过 <code>.agents/plugins/marketplace.json</code> 注册后，<b>可在对话内直接渲染内嵌面板</b>，并用本机命名管道共享 <code>ffplay.exe</code> 播放内置 99 台（不开放 HTTP 端口，切对话不断播；独立左侧栏入口位置由客户端版本决定，目前尚未确认可固定）。<br />
+      如果想用本地音频导入、B 站小窗或调色盘，随时回切 <code>adapters/codex/launch.cjs</code> 零侵入伴随浮窗（带 <code>/__ping</code> + <code>/__bye</code> 心跳，关窗几秒自动退出）；配套 Skill 也已默认优先走 <code>open_radio</code> 内嵌面板，按需拉起浮窗。
     </td>
   </tr>
 </table>
@@ -112,11 +96,14 @@ fm-agent/
 ├── vendor/hls.light.min.js          # 本地内置 HLS 解码器 (v1.5.18, Apache-2.0)
 ├── LICENSE                          # MIT 许可证
 ├── THIRD_PARTY_LICENSES.md          # 第三方组件许可（hls.js Apache-2.0 全文）
-├── build.cjs                        # 单仓构建脚本（bundle / standalone / docs demo）
+├── build.cjs                        # 单仓构建脚本（bundle / standalone / docs demo / Codex 台表同步）
 ├── install.bat                      # Windows 一键菜单安装入口（CRLF）
+├── .agents/plugins/
+│   └── marketplace.json             # Codex 仓库级本地插件市场清单
 ├── .github/                         # Issue 表单与 PR 检查清单
 ├── scripts/
-│   └── check.cjs                    # 零依赖静态校验与 --live 台源探活工具
+│   ├── check.cjs                    # 零依赖静态校验、Codex 清单检查与 --live 台源探活
+│   └── sidebar.test.cjs             # Codex MCP 面板与 stdio 协议离线测试
 ├── docs/
 │   ├── index.html                   # GitHub Pages 在线试听引导页
 │   ├── demo.html                    # 无心跳纯静态浏览器试听版
@@ -127,9 +114,16 @@ fm-agent/
 │   ├── dsh/install.cjs              # DSH 实验性安装/卸载器
 │   ├── electron/install.cjs         # Antigravity Mode B / DSH 共享无损 ASAR 引擎
 │   └── codex/
+│       ├── sidebar/                 # Codex 本地 MCP 内嵌面板（Windows 实验版）
+│       │   ├── .codex-plugin/plugin.json
+│       │   ├── .mcp.json
+│       │   ├── server.cjs           # JSON-RPC stdio MCP 服务与 UI 资源装配
+│       │   ├── panel.html           # 轻量内嵌面板（搜索 / 地区筛选 / 收起 / 切台）
+│       │   ├── audio.cjs            # 本机命名管道共享 ffplay.exe 播放进程
+│       │   └── stations.json        # 构建时同步的台表副本
 │       ├── launch.cjs               # Codex 零侵入本地回环浮窗启动器
 │       ├── 打开迷你电台.cmd          # Windows 双击快捷启动
-│       └── skill/SKILL.md           # Codex 原生 Skill 清单
+│       └── skill/SKILL.md           # Codex 原生 Skill 清单（优先 MCP 面板）
 ├── package.json                     # 零依赖 npm scripts 快捷入口
 └── dist/
     ├── antigravity-fm-radio.bundle.js
@@ -161,18 +155,33 @@ node adapters/codex/launch.cjs
 懒得记长命令？直接用 `npm run`（零依赖，连 `npm install` 都不用跑）：
 
 ```bash
-npm run build                # 构建 dist/ 与 docs/demo.html
-npm run check                # 静态校验清单、语法、产物、图片与换行符
+npm run build                # 构建 dist/、docs/demo.html 与 Codex 插件台表副本
+npm run check                # 静态校验清单、Codex 插件配置、语法、产物、图片与换行符
 npm run check:live           # 静态校验 + 并发实测全部 99 台 HTTPS 可达性
+npm test                     # 运行 Codex MCP 面板离线测试 (node --test)
 npm run install:antigravity  # 安装 / 热更新 Antigravity
 npm run install:dsh          # 安装到 DSH
 npm run launch:codex         # 启动 Codex 独立迷你浮窗
+npm run stop:codex-panel     # 停止 Codex MCP 后台共享播放进程
 ```
 
+### Codex 本地 MCP 内嵌面板（Windows 实验版）
+需要 Node.js 18+、支持本地插件的 Codex CLI 以及 `PATH` 中可用的 FFmpeg（含 `ffplay.exe`）。在仓库根目录运行：
+
+```powershell
+codex plugin marketplace add (Get-Location).Path
+codex plugin add fm-radio@urlien-fm
+codex plugin list -m urlien-fm --json
+```
+
+重启客户端或新建本地对话后，尝试说「打开 FM Agent 电台面板」。插件声明了 [全局侧栏和对话面板入口](https://developers.openai.com/plugins/build/extensions)，实际呈现位置由客户端决定（当前已实测可在对话内以 `inline` 卡片呈现，独立左侧栏入口尚未确认）。若宿主仅提供工具调用，可直接说「用 `radio_status` 查江苏新闻广播」「用 `radio_control` 播放 `js-news-937`」「停止电台」。台表更新后运行 `npm run build` 并重新安装插件；卸载前先执行 `npm run stop:codex-panel`，再运行 `codex plugin remove fm-radio@urlien-fm` 和 `codex plugin marketplace remove urlien-fm`。
+
 ### 启用 Codex Skill（可选）
-把 `adapters/codex/skill/` 整个目录复制到 `%USERPROFILE%\.codex\skills\fm-agent\`，之后在 Codex 里直接说「打开电台」或「放个 FM」即可拉起独立迷你浮窗。
+把 `adapters/codex/skill/` 整个目录复制到 `%USERPROFILE%\.codex\skills\fm-agent\`。Skill 会优先调用 `open_radio` 内嵌面板；需要本地音频、B 站小窗或调色盘时，再拉起 `adapters/codex/launch.cjs` 独立迷你浮窗。
 
 ## 已知限制
+
+- **Codex MCP 面板边界**：目前仅播放内置 99 个 HTTPS 台源（本地文件、B 站与调色盘保留在伴随浮窗中），需 `PATH` 中有 `ffplay.exe`；独立左侧栏入口与固定条位置取决于客户端宿主支持。播放中调整音量会重启 `ffplay.exe` 重连直播；关闭面板或切对话后后台继续播放（单次最长 6 小时），退出客户端前请点「停止」或运行 `npm run stop:codex-panel`（停止后空闲控制进程会自动退出）。
 
 - **B 站小窗跨源限制**：受浏览器同源策略约束，主面板无法直接控制 `player.bilibili.com` iframe 内的音量或真暂停。播放 B 站音轨时主面板音量条会置灰，请在小窗内调音量；主面板播放键用于停止并关闭小窗。
 - **Codex 浮窗端口隔离**：浏览器按端口区分 `IndexedDB` 本地存储。若默认 `17891` 端口被占用而自动切换到 `17892`，浮窗顶部会弹出提示，释放 `17891` 后即可找回原端口导入的本地歌单。

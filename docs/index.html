@@ -497,7 +497,7 @@
       <h1>给 AI 客户端<br>塞一个 <span class="hl">内置迷你电台</span></h1>
 
       <p class="lead">
-        写代码光听系统提示音未免太安静了。FM Agent 是一套单仓库、零外链依赖的轻量级电台插件：直接塞进 Antigravity、DSH 工具栏角落，也为 Codex 提供零侵入伴随浮窗，右侧面板即可免安装试听。
+        写代码光听系统提示音未免太安静了。FM Agent 是一套单仓库、零外链依赖的轻量级电台插件：直接塞进 Antigravity、DSH 工具栏角落，也为 Codex 提供本地 MCP 内嵌面板与零侵入伴随浮窗，右侧面板即可免安装试听。
       </p>
 
       <div class="metrics" aria-label="核心规格">
@@ -527,7 +527,7 @@
         <div class="tablist" role="tablist" aria-label="选择客户端">
           <button type="button" class="tab" role="tab" aria-selected="true" data-host="antigravity">Antigravity</button>
           <button type="button" class="tab" role="tab" aria-selected="false" data-host="dsh">DSH (实验性)</button>
-          <button type="button" class="tab" role="tab" aria-selected="false" data-host="codex">Codex 浮窗</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-host="codex">Codex 面板 / 浮窗</button>
         </div>
         <div class="cmd-wrap" role="tabpanel">
           <p class="cmd-note" id="cmd-note"></p>
@@ -599,9 +599,9 @@
           cmd: 'git clone https://github.com/urlien/fm-agent.git\ncd fm-agent\nnode adapters/dsh/install.cjs'
         },
         codex: {
-          tag: '零侵入 127.0.0.1 浮窗',
-          note: '绕开 Windows 商店 MSIX 签名限制，启动无边框伴随浮窗；关闭窗口数秒后本地进程自动退出，零后台常驻。',
-          cmd: 'git clone https://github.com/urlien/fm-agent.git\ncd fm-agent\nnode adapters/codex/launch.cjs'
+          tag: 'MCP 内嵌面板 / 伴随浮窗',
+          note: '支持两条零改包路线：注册本地插件市场启用对话内嵌 MCP 面板（需 FFmpeg，99 台跨对话续播），或直接启动 127.0.0.1 伴随浮窗（支持本地音频、B 站与调色盘）。',
+          cmd: 'git clone https://github.com/urlien/fm-agent.git\ncd fm-agent\n# 路线一：本地 MCP 内嵌面板（实验版，需 ffplay.exe）\ncodex plugin marketplace add (Get-Location).Path\ncodex plugin add fm-radio@urlien-fm\n# 路线二：零侵入伴随浮窗\nnode adapters/codex/launch.cjs'
         }
       };
 

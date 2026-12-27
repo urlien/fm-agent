@@ -24,9 +24,11 @@
     "deploy": "node build.cjs --deploy",
     "check": "node scripts/check.cjs",
     "check:live": "node scripts/check.cjs --live",
+    "test": "node --test scripts/sidebar.test.cjs",
     "install:antigravity": "node adapters/antigravity/install.cjs",
     "install:dsh": "node adapters/dsh/install.cjs",
-    "launch:codex": "node adapters/codex/launch.cjs"
+    "launch:codex": "node adapters/codex/launch.cjs",
+    "stop:codex-panel": "node adapters/codex/sidebar/audio.cjs stop"
   },
   "engines": {
     "node": ">=18"

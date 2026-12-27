@@ -106,11 +106,53 @@ function readTextForSidebar(rel) {
   return JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8')));
 }
 
+// 1b. Codex MCP plugin manifest & panel placeholder checks
+let codexErrs = 0;
+try {
+  const mp = JSON.parse(readText('.agents/plugins/marketplace.json'));
+  if (!Array.isArray(mp.plugins) || mp.plugins[0]?.source?.path !== './adapters/codex/sidebar') {
+    fail('.agents/plugins/marketplace.json: plugins[0].source.path must be "./adapters/codex/sidebar"');
+    codexErrs++;
+  }
+} catch (err) {
+  fail(`.agents/plugins/marketplace.json: invalid JSON or missing - ${err.message}`);
+  codexErrs++;
+}
+try {
+  const pj = JSON.parse(readText('adapters/codex/sidebar/.codex-plugin/plugin.json'));
+  if (pj.name !== 'fm-radio' || pj.mcpServers !== './.mcp.json') {
+    fail('adapters/codex/sidebar/.codex-plugin/plugin.json: expected name="fm-radio" and mcpServers="./.mcp.json"');
+    codexErrs++;
+  }
+} catch (err) {
+  fail(`adapters/codex/sidebar/.codex-plugin/plugin.json: invalid JSON or missing - ${err.message}`);
+  codexErrs++;
+}
+try {
+  const mcp = JSON.parse(readText('adapters/codex/sidebar/.mcp.json'));
+  if (mcp.mcpServers?.['fm-radio']?.command !== 'node') {
+    fail('adapters/codex/sidebar/.mcp.json: expected mcpServers["fm-radio"].command === "node"');
+    codexErrs++;
+  }
+} catch (err) {
+  fail(`adapters/codex/sidebar/.mcp.json: invalid JSON or missing - ${err.message}`);
+  codexErrs++;
+}
+const panelPath = path.join(ROOT, 'adapters/codex/sidebar/panel.html');
+if (!fs.existsSync(panelPath) || !readText('adapters/codex/sidebar/panel.html').includes('/*STATIONS*/')) {
+  fail('adapters/codex/sidebar/panel.html: missing file or /*STATIONS*/ placeholder');
+  codexErrs++;
+}
+if (codexErrs === 0) {
+  ok('Codex MCP plugin manifests and panel placeholder verified');
+}
+
 // 2. Syntax check all JS/CJS files
 const JS_FILES = [
   'src/radio.js',
   'build.cjs',
   'scripts/check.cjs',
+  'scripts/sidebar.test.cjs',
   'adapters/antigravity/install.cjs',
   'adapters/dsh/install.cjs',
   'adapters/electron/install.cjs',
