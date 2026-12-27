@@ -19,19 +19,19 @@
 <p align="center">
   <a href="https://urlien.github.io/fm-agent/"><b>在线零安装试听 (Live Demo)</b></a> ·
   <a href="#这小家伙能干嘛">功能亮点</a> ·
-  <a href="#多端兼容矩阵">多端兼容</a> ·
+  <a href="#三端兼容矩阵">三端兼容</a> ·
   <a href="#快速开始">快速开始</a> ·
   <a href="#扩充台源与投喂小鱼干">贡献电台</a>
 </p>
 
-轻量级、零冲突、**一仓三用**的 **AI 编程客户端内置 FM 电台插件**。
+面向 **Windows** 平台的轻量级、零冲突、**一仓三用** **AI 编程客户端内置 FM 电台插件**。
 
-一份核心（~398 KB，内置 `hls.light.min.js`，零外部 CDN 依赖、零后台常驻守护进程），实测支持 **Antigravity**、**Codex（Windows 伴随浮窗）** 与独立浏览器，并提供 **DSH** 实验性注入脚本。
+一份核心（~400 KB，内置 `hls.light.min.js`，零外部 CDN 依赖、零后台常驻守护进程），实测支持 **Antigravity**、**Codex（Windows 伴随浮窗）** 与独立浏览器，并提供 **DSH** 实验性注入脚本。
 
 <details>
 <summary><b>English Quick Summary</b></summary>
 
-**FM Agent** is a lightweight (~398 KB, zero-CDN, single-repository) portable FM radio plugin focused on **Antigravity**, **DSH** (experimental), **Codex** (Windows loopback companion window), and standalone browsers.
+**FM Agent** is a Windows-only lightweight (~400 KB, zero-CDN, single-repository) portable FM radio plugin focused on **Antigravity**, **DSH** (experimental), **Codex** (Windows loopback companion window), and standalone browsers.
 
 - **99 HTTPS live radio stations** (CNR national, 24 regional groups, plus 20 curated Lo-Fi / Ambient / Synth / Blues / Jazz / Classical / Storytelling stations; live-probed before release, re-check anytime via `npm run check:live`).
 - **Local multi-format loop FM** persisted in `IndexedDB` (`MP3 / M4A / FLAC / WAV / OGG / OPUS / AAC / WEBM / MKA`).
@@ -111,8 +111,7 @@ fm-agent/
 │   ├── dsh/install.cjs              # DSH 实验性安装/卸载器
 │   ├── electron/install.cjs         # Antigravity Mode B / DSH 共享无损 ASAR 引擎
 │   └── codex/
-│       ├── launch.cjs               # Codex / 通用零侵入本地回环浮窗启动器
-│       ├── launch-radio.sh          # macOS / Linux 一键启动脚本
+│       ├── launch.cjs               # Codex 零侵入本地回环浮窗启动器
 │       ├── 打开迷你电台.cmd          # Windows 双击快捷启动
 │       └── skill/SKILL.md           # Codex 原生 Skill 清单
 ├── package.json                     # 零依赖 npm scripts 快捷入口
@@ -126,7 +125,7 @@ fm-agent/
 ### 方式一：Windows 一键菜单
 双击根目录的 `install.bat`，按提示选数字就行：`1` Antigravity / `2` DSH（实验性）/ `3` Codex 迷你浮窗 / `4` 卸载 / `5` 校验。
 
-### 方式二：命令行（Windows / macOS / Linux）
+### 方式二：命令行（Windows）
 
 ```bash
 # 1. 重新构建 dist/ 与 docs/demo.html（改完 stations.json 或 src/radio.js 后执行）
@@ -141,8 +140,6 @@ node adapters/dsh/install.cjs --uninstall
 
 # 4. 启动 Codex 零侵入迷你浮窗（关闭窗口自动退出）
 node adapters/codex/launch.cjs
-# 或在 macOS / Linux 上：
-sh adapters/codex/launch-radio.sh
 ```
 
 懒得记长命令？直接用 `npm run`（零依赖，连 `npm install` 都不用跑）：
@@ -157,7 +154,7 @@ npm run launch:codex         # 启动 Codex 独立迷你浮窗
 ```
 
 ### 启用 Codex Skill（可选）
-把 `adapters/codex/skill/` 整个目录复制到 `~/.codex/skills/fm-agent/`（Windows 为 `%USERPROFILE%\.codex\skills\fm-agent\`），之后在 Codex 里直接说「打开电台」或「放个 FM」即可拉起独立迷你浮窗。
+把 `adapters/codex/skill/` 整个目录复制到 `%USERPROFILE%\.codex\skills\fm-agent\`，之后在 Codex 里直接说「打开电台」或「放个 FM」即可拉起独立迷你浮窗。
 
 ## 已知限制
 
