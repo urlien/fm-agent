@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "fm-radio": {
+      "command": "node",
+      "cwd": ".",
+      "args": [
+        "./server.cjs"
+      ]
+    }
+  }
+}

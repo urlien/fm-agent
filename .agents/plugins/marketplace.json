@@ -1,0 +1,10 @@
+{
+  "name": "urlien-fm",
+  "interface": { "displayName": "FM Agent" },
+  "plugins": [{
+    "name": "fm-radio",
+    "source": { "source": "local", "path": "./adapters/codex/sidebar" },
+    "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+    "category": "Productivity"
+  }]
+}

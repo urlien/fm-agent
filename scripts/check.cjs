@@ -99,6 +99,13 @@ try {
   fail(`stations.json: parse error - ${err.message}`);
 }
 
+if (readTextForSidebar('stations.json') !== readTextForSidebar('adapters/codex/sidebar/stations.json')) {
+  fail('Codex sidebar stations out of date. Run npm run build.');
+}
+function readTextForSidebar(rel) {
+  return JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8')));
+}
+
 // 2. Syntax check all JS/CJS files
 const JS_FILES = [
   'src/radio.js',
@@ -108,6 +115,8 @@ const JS_FILES = [
   'adapters/dsh/install.cjs',
   'adapters/electron/install.cjs',
   'adapters/codex/launch.cjs',
+  'adapters/codex/sidebar/server.cjs',
+  'adapters/codex/sidebar/audio.cjs',
   'dist/antigravity-fm-radio.bundle.js',
 ];
 

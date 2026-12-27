@@ -49,6 +49,22 @@ Quick start: `npm run build` / `npm run check` / `npm run install:antigravity` /
   <img src="docs/preview-bilibili.png" width="260" alt="B 站分享文案直连 + 迷你播放器" />
 </p>
 
+## Codex 侧栏插件（Windows 实验版）
+
+从仓库根目录运行以下命令。需要 Node.js 18+、支持本地插件的 Codex CLI 和 PATH 中可用的 FFmpeg（含 ffplay.exe）。
+
+```powershell
+codex plugin marketplace add (Get-Location).Path
+codex plugin add fm-radio@urlien-fm
+codex plugin list -m urlien-fm --json
+```
+
+重新打开客户端或新建本地对话，尝试「打开 FM Agent 电台面板」。插件声明了 [全局侧栏和对话面板入口](https://developers.openai.com/plugins/build/extensions)，显示位置由客户端决定。安装成功不保证宿主展示入口，也不保证能在左下角固定控件。若客户端只提供工具，可直接说「用 radio_status 查江苏新闻广播」「用 radio_control 播放 js-news-937」「停止电台」。原版伴随浮窗仍可单独使用。
+
+面板可以搜索、按地区筛选、收起、切台和调整音量。此版本只播内置直播源，本地文件、B 站与主题编辑保留在原版。切换会话或关闭面板后，后台 ffplay 继续播放。调音量会重新连接直播。每次启动播放最多运行 6 小时，退出客户端前请点「停止」。也可在仓库运行 `node adapters/codex/sidebar/audio.cjs stop`。停止后空闲控制进程自动退出。播放器通过本机命名管道共享，不开放 HTTP 端口。
+
+台表更新后运行 `npm run build` 并重新安装插件。离线测试用 `node --test scripts/sidebar.test.cjs`。卸载前先停止播放，然后运行 `codex plugin remove fm-radio@urlien-fm` 和 `codex plugin marketplace remove urlien-fm`。
+
 ## 这小家伙能干嘛？
 
 <table>

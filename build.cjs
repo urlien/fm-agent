@@ -24,6 +24,8 @@ const standalonePath = path.join(distDir, 'fm-radio-standalone.html');
 
 const stationsDoc = JSON.parse(fs.readFileSync(stationsPath, 'utf8'));
 const stations = Array.isArray(stationsDoc.stations) ? stationsDoc.stations : [];
+// Codex installs a self-contained copy of the plugin directory.
+fs.copyFileSync(stationsPath, path.join(baseDir, 'adapters/codex/sidebar/stations.json'));
 const hlsCode = fs.existsSync(hlsPath) ? fs.readFileSync(hlsPath, 'utf8') : '';
 const radioCode = fs.readFileSync(srcPath, 'utf8');
 

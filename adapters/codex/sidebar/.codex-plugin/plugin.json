@@ -1,0 +1,15 @@
+{
+  "name": "fm-radio",
+  "version": "0.1.0",
+  "description": "FM Agent 本地电台，支持侧栏面板与跨对话播放。",
+  "license": "MIT",
+  "repository": "https://github.com/urlien/fm-agent",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "FM Agent",
+    "shortDescription": "搜索广播、切换电台、控制后台播放",
+    "developerName": "urlien",
+    "category": "Productivity",
+    "defaultPrompt": ["打开 FM Agent 电台面板", "查看正在播放的电台", "停止 FM Agent 播放"]
+  }
+}

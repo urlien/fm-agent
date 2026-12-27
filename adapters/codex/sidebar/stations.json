@@ -1,0 +1,899 @@
+{
+  "version": 6,
+  "updated": "2026-12-27",
+  "stations": [
+    {
+      "id": "sp-dronezone",
+      "name": "深夜漂浮 · Drone Zone",
+      "freq": "Ambient",
+      "region": "特色",
+      "type": "深空 助眠 氛围",
+      "format": "mp3",
+      "url": "https://ice2.somafm.com/dronezone-128-mp3"
+    },
+    {
+      "id": "sp-chillsynth",
+      "name": "深夜 Lo-Fi · ChillSynth",
+      "freq": "Lo-Fi",
+      "region": "特色",
+      "type": "lofi loft 音乐",
+      "format": "mp3",
+      "url": "https://stream.nightride.fm/chillsynth.mp3"
+    },
+    {
+      "id": "sp-groovesalad",
+      "name": "Lo-Fi · Groove Salad",
+      "freq": "Lo-Fi",
+      "region": "特色",
+      "type": "lofi loft chill 音乐",
+      "format": "mp3",
+      "url": "https://ice2.somafm.com/groovesalad-128-mp3"
+    },
+    {
+      "id": "sp-chillout",
+      "name": "Lo-Fi 节拍 · Chillout",
+      "freq": "Lo-Fi",
+      "region": "特色",
+      "type": "lofi loft chill 音乐",
+      "format": "mp3",
+      "url": "https://strm112.1.fm/chilloutlounge_mobile_mp3"
+    },
+    {
+      "id": "sp-nightride",
+      "name": "夜行赛博 · Nightride FM",
+      "freq": "Synth",
+      "region": "特色",
+      "type": "赛博 合成器 音乐",
+      "format": "mp3",
+      "url": "https://stream.nightride.fm/nightride.mp3"
+    },
+    {
+      "id": "sp-vaporwaves",
+      "name": "蒸汽波 · Vaporwaves",
+      "freq": "Vapor",
+      "region": "特色",
+      "type": "蒸汽波 lofi 音乐",
+      "format": "mp3",
+      "url": "https://ice2.somafm.com/vaporwaves-128-mp3"
+    },
+    {
+      "id": "sp-blues",
+      "name": "复古蓝调 · 1.FM Blues",
+      "freq": "Blues",
+      "region": "特色",
+      "type": "蓝调 布鲁斯 音乐",
+      "format": "mp3",
+      "url": "https://strm112.1.fm/blues_mobile_mp3"
+    },
+    {
+      "id": "sp-swissjazz",
+      "name": "蓝调爵士 · Swiss Jazz",
+      "freq": "Jazz",
+      "region": "特色",
+      "type": "蓝调 爵士 音乐",
+      "format": "mp3",
+      "url": "https://stream.srg-ssr.ch/m/rsj/mp3_128"
+    },
+    {
+      "id": "sp-sonicuniverse",
+      "name": "爵士宇宙 · Sonic Universe",
+      "freq": "Jazz",
+      "region": "特色",
+      "type": "爵士 蓝调 音乐",
+      "format": "mp3",
+      "url": "https://ice2.somafm.com/sonicuniverse-128-mp3"
+    },
+    {
+      "id": "sp-adorejazz",
+      "name": "丝滑爵士 · Adore Jazz",
+      "freq": "Jazz",
+      "region": "特色",
+      "type": "爵士 蓝调 音乐",
+      "format": "mp3",
+      "url": "https://strm112.1.fm/ajazz_mobile_mp3"
+    },
+    {
+      "id": "sp-cnr-wyzs",
+      "name": "央广文艺之声（相声评书）",
+      "freq": "FM 106.6",
+      "region": "特色",
+      "type": "相声 评书 曲艺 郭德纲 说书 评书 故事",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxwyzs/playlist.m3u8"
+    },
+    {
+      "id": "sp-bj-arts",
+      "name": "北京文艺广播（曲艺相声）",
+      "freq": "FM 87.6",
+      "region": "特色",
+      "type": "相声 评书 曲艺 郭德纲 说书 评书 故事",
+      "format": "hls",
+      "url": "https://brtv-radiolive.rbc.cn/alive/fm876.m3u8"
+    },
+    {
+      "id": "cnr-music",
+      "name": "音乐之声 MusicRadio",
+      "freq": "FM 90.0",
+      "region": "央广",
+      "type": "音乐",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxyyzs/playlist.m3u8"
+    },
+    {
+      "id": "cnr-classic",
+      "name": "央广经典音乐广播",
+      "freq": "FM 101.8",
+      "region": "央广",
+      "type": "音乐",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxdszs/playlist.m3u8"
+    },
+    {
+      "id": "cnr-voice",
+      "name": "中国之声",
+      "freq": "FM 106.1",
+      "region": "央广",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxzgzs/playlist.m3u8"
+    },
+    {
+      "id": "cnr-economy",
+      "name": "经济之声",
+      "freq": "FM 96.6",
+      "region": "央广",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxjjzs/playlist.m3u8"
+    },
+    {
+      "id": "js-music-897",
+      "name": "江苏音乐广播",
+      "freq": "FM 89.7",
+      "region": "江苏",
+      "type": "音乐",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wx32jsyygb/playlist.m3u8",
+      "fallbackUrl": "https://lzlive.vojs.cn/jAmO6Ng/92/live.m3u8",
+      "fallbackFormat": "hls"
+    },
+    {
+      "id": "js-classic-975",
+      "name": "江苏经典流行",
+      "freq": "FM 97.5",
+      "region": "江苏",
+      "type": "音乐",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wx32jsqctp/playlist.m3u8"
+    },
+    {
+      "id": "js-news-937",
+      "name": "江苏新闻广播",
+      "freq": "FM 93.7",
+      "region": "江苏",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wx32jsxwgb/playlist.m3u8"
+    },
+    {
+      "id": "js-traffic-1011",
+      "name": "江苏交通广播网",
+      "freq": "FM 101.1",
+      "region": "江苏",
+      "type": "交通",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wx32jsjtgb/playlist.m3u8"
+    },
+    {
+      "id": "js-arts-914",
+      "name": "江苏文艺广播",
+      "freq": "FM 91.4",
+      "region": "江苏",
+      "type": "综合 说书 评书 故事",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wx32jswygb/playlist.m3u8"
+    },
+    {
+      "id": "js-finance-952",
+      "name": "江苏财经广播",
+      "freq": "FM 95.2",
+      "region": "江苏",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wx32jscjgb/playlist.m3u8"
+    },
+    {
+      "id": "js-story-1049",
+      "name": "江苏故事广播",
+      "freq": "FM 104.9",
+      "region": "江苏",
+      "type": "综合 说书 评书 故事",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wx32jsgsgb/playlist.m3u8"
+    },
+    {
+      "id": "js-health-1005",
+      "name": "江苏健康广播",
+      "freq": "FM 100.5",
+      "region": "江苏",
+      "type": "综合",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wx32jsjkgb/playlist.m3u8"
+    },
+    {
+      "id": "sh-101",
+      "name": "上海动感 101",
+      "freq": "FM 101.7",
+      "region": "上海",
+      "type": "音乐",
+      "format": "hls",
+      "url": "https://rscdn.ajmide.com/r_1/1.m3u8"
+    },
+    {
+      "id": "sh-loveradio-1037",
+      "name": "Love Radio 经典金曲",
+      "freq": "FM 103.7",
+      "region": "上海",
+      "type": "音乐",
+      "format": "hls",
+      "url": "https://rscdn.ajmide.com/r_2/2.m3u8"
+    },
+    {
+      "id": "sh-classic-947",
+      "name": "经典 947 爱乐厅",
+      "freq": "FM 94.7",
+      "region": "上海",
+      "type": "音乐",
+      "format": "hls",
+      "url": "https://rscdn.ajmide.com/r_3829/nglive_3829.m3u8"
+    },
+    {
+      "id": "sh-yicai-977",
+      "name": "上海第一财经",
+      "freq": "FM 97.7",
+      "region": "上海",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wx32dycjgb/playlist.m3u8"
+    },
+    {
+      "id": "sh-traffic-1057",
+      "name": "上海交通广播",
+      "freq": "FM 105.7",
+      "region": "上海",
+      "type": "交通",
+      "format": "hls",
+      "url": "https://rscdn.ajmide.com/r_5/5.m3u8"
+    },
+    {
+      "id": "sh-yrd-899",
+      "name": "长三角之声",
+      "freq": "FM 89.9",
+      "region": "上海",
+      "type": "综合",
+      "format": "hls",
+      "url": "https://rscdn.ajmide.com/r_2919/nglive_2919.m3u8"
+    },
+    {
+      "id": "zj-music-968",
+      "name": "浙江音乐调频",
+      "freq": "FM 96.8",
+      "region": "浙江",
+      "type": "音乐",
+      "format": "hls",
+      "url": "https://ali-m-l.cztv.com/channels/lantian/fm968/128k.m3u8"
+    },
+    {
+      "id": "zj-voice-880",
+      "name": "浙江之声",
+      "freq": "FM 88.0",
+      "region": "浙江",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://ali-m-l.cztv.com/channels/lantian/fm88/128k.m3u8"
+    },
+    {
+      "id": "zj-traffic-930",
+      "name": "浙江交通之声",
+      "freq": "FM 93.0",
+      "region": "浙江",
+      "type": "交通",
+      "format": "hls",
+      "url": "https://ali-m-l.cztv.com/channels/lantian/fm93/128k.m3u8"
+    },
+    {
+      "id": "zj-city-1070",
+      "name": "浙江城市之声",
+      "freq": "FM 107.0",
+      "region": "浙江",
+      "type": "综合",
+      "format": "hls",
+      "url": "https://ali-m-l.cztv.com/channels/lantian/fm107/128k.m3u8"
+    },
+    {
+      "id": "zj-minsheng-996",
+      "name": "浙江民生资讯",
+      "freq": "FM 99.6",
+      "region": "浙江",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://ali-m-l.cztv.com/channels/lantian/fm996/128k.m3u8"
+    },
+    {
+      "id": "zj-economy-950",
+      "name": "浙江经济广播",
+      "freq": "FM 95.0",
+      "region": "浙江",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://ali-m-l.cztv.com/channels/lantian/fm95/128k.m3u8"
+    },
+    {
+      "id": "ah-music-895",
+      "name": "安徽音乐广播",
+      "freq": "FM 89.5",
+      "region": "安徽",
+      "type": "音乐",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxahyygb/playlist.m3u8"
+    },
+    {
+      "id": "ah-voice-1036",
+      "name": "安徽之声",
+      "freq": "FM 103.6",
+      "region": "安徽",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxahxxgb/playlist.m3u8"
+    },
+    {
+      "id": "ah-traffic-908",
+      "name": "安徽交通广播",
+      "freq": "FM 90.8",
+      "region": "安徽",
+      "type": "交通",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxahjtgb/playlist.m3u8"
+    },
+    {
+      "id": "ah-economy-971",
+      "name": "安徽经济广播",
+      "freq": "FM 97.1",
+      "region": "安徽",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxahjjgb/playlist.m3u8"
+    },
+    {
+      "id": "ah-life-1055",
+      "name": "安徽生活广播",
+      "freq": "FM 105.5",
+      "region": "安徽",
+      "type": "综合",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxahshgb/playlist.m3u8"
+    },
+    {
+      "id": "ah-travel-1065",
+      "name": "安徽旅游广播",
+      "freq": "FM 106.5",
+      "region": "安徽",
+      "type": "综合",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxahlygb/playlist.m3u8"
+    },
+    {
+      "id": "ah-opera-995",
+      "name": "安徽戏曲广播",
+      "freq": "FM 99.5",
+      "region": "安徽",
+      "type": "综合 说书 评书 故事",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxahxqgb/playlist.m3u8"
+    },
+    {
+      "id": "ah-story-1074",
+      "name": "安徽故事广播",
+      "freq": "FM 107.4",
+      "region": "安徽",
+      "type": "综合 说书 评书 故事",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxahxspsgb/playlist.m3u8"
+    },
+    {
+      "id": "fj-news-1036",
+      "name": "福建新闻广播",
+      "freq": "FM 103.6",
+      "region": "福建",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wx32fjxwgb/playlist.m3u8"
+    },
+    {
+      "id": "gd-music-993",
+      "name": "广东音乐之声",
+      "freq": "FM 99.3",
+      "region": "广东",
+      "type": "音乐",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxgdyyzs/playlist.m3u8"
+    },
+    {
+      "id": "gd-news-914",
+      "name": "广东新闻广播",
+      "freq": "FM 91.4",
+      "region": "广东",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxgdxwgb/playlist.m3u8"
+    },
+    {
+      "id": "gd-zhujiang-974",
+      "name": "广东珠江经济台",
+      "freq": "FM 97.4",
+      "region": "广东",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxgdzjjjt/playlist.m3u8"
+    },
+    {
+      "id": "gd-sports-1077",
+      "name": "广东文体广播",
+      "freq": "FM 107.7",
+      "region": "广东",
+      "type": "综合",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxgdwtgb/playlist.m3u8"
+    },
+    {
+      "id": "bj-music-974",
+      "name": "北京音乐广播",
+      "freq": "FM 97.4",
+      "region": "北京",
+      "type": "音乐",
+      "format": "hls",
+      "url": "https://brtv-radiolive.rbc.cn/alive/fm974.m3u8"
+    },
+    {
+      "id": "bj-news-945",
+      "name": "北京新闻广播",
+      "freq": "FM 94.5",
+      "region": "北京",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxbjxwgb/playlist.m3u8"
+    },
+    {
+      "id": "bj-traffic-1039",
+      "name": "北京交通广播",
+      "freq": "FM 103.9",
+      "region": "北京",
+      "type": "交通",
+      "format": "hls",
+      "url": "https://brtv-radiolive.rbc.cn/alive/fm1039.m3u8"
+    },
+    {
+      "id": "hn-news-954",
+      "name": "河南新闻广播",
+      "freq": "FM 95.4",
+      "region": "河南",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxhnxwgb/playlist.m3u8"
+    },
+    {
+      "id": "hn-economy-1032",
+      "name": "河南经济广播",
+      "freq": "FM 103.2",
+      "region": "河南",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxhnjjgb/playlist.m3u8"
+    },
+    {
+      "id": "sd-music-991",
+      "name": "山东音乐广播",
+      "freq": "FM 99.1",
+      "region": "山东",
+      "type": "音乐",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxsdyygb/playlist.m3u8"
+    },
+    {
+      "id": "sd-classic-1050",
+      "name": "山东经典音乐",
+      "freq": "FM 105.0",
+      "region": "山东",
+      "type": "音乐",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxsdshxxgb/playlist.m3u8"
+    },
+    {
+      "id": "sd-traffic-1011",
+      "name": "山东交通广播",
+      "freq": "FM 101.1",
+      "region": "山东",
+      "type": "交通",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxsdjtgb/playlist.m3u8"
+    },
+    {
+      "id": "sd-sports-1021",
+      "name": "山东体育休闲",
+      "freq": "FM 102.1",
+      "region": "山东",
+      "type": "综合",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxsdtyxxgb/playlist.m3u8"
+    },
+    {
+      "id": "hb-voice-1046",
+      "name": "湖北之声",
+      "freq": "FM 104.6",
+      "region": "湖北",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wx32hubzsgb/playlist.m3u8"
+    },
+    {
+      "id": "hb-traffic-927",
+      "name": "楚天交通广播",
+      "freq": "FM 92.7",
+      "region": "湖北",
+      "type": "交通",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wx32hubctjtgb/playlist.m3u8"
+    },
+    {
+      "id": "hunan-music-893",
+      "name": "湖南潇湘之声",
+      "freq": "FM 89.3",
+      "region": "湖南",
+      "type": "音乐",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wx32hunyygb/playlist.m3u8"
+    },
+    {
+      "id": "hunan-news-1028",
+      "name": "湖南新闻综合",
+      "freq": "FM 102.8",
+      "region": "湖南",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wx32hunxwgb/playlist.m3u8"
+    },
+    {
+      "id": "hunan-traffic-918",
+      "name": "湖南交通广播",
+      "freq": "FM 91.8",
+      "region": "湖南",
+      "type": "交通",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wx32hunjtgb/playlist.m3u8"
+    },
+    {
+      "id": "jx-music-1034",
+      "name": "江西音乐广播",
+      "freq": "FM 103.4",
+      "region": "江西",
+      "type": "音乐",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wx32jiangxyygb/playlist.m3u8"
+    },
+    {
+      "id": "jx-news-1044",
+      "name": "江西新闻广播",
+      "freq": "FM 104.4",
+      "region": "江西",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wx32jiangxxwgb/playlist.m3u8"
+    },
+    {
+      "id": "jx-traffic-1054",
+      "name": "江西交通广播",
+      "freq": "FM 105.4",
+      "region": "江西",
+      "type": "交通",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wx32jiangxjtgb/playlist.m3u8"
+    },
+    {
+      "id": "sc-voice-981",
+      "name": "四川之声",
+      "freq": "FM 98.1",
+      "region": "四川",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxsczhgb/playlist.m3u8"
+    },
+    {
+      "id": "sn-traffic-916",
+      "name": "陕西交通广播",
+      "freq": "FM 91.6",
+      "region": "陕西",
+      "type": "交通",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxsxxjtgb/playlist.m3u8"
+    },
+    {
+      "id": "ln-traffic-975",
+      "name": "辽宁交通广播",
+      "freq": "FM 97.5",
+      "region": "辽宁",
+      "type": "交通",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxlnjtgb/playlist.m3u8"
+    },
+    {
+      "id": "ln-economy-888",
+      "name": "辽宁经济广播",
+      "freq": "FM 88.8",
+      "region": "辽宁",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxlnjjtb/playlist.m3u8"
+    },
+    {
+      "id": "jl-traffic-1038",
+      "name": "吉林交通广播",
+      "freq": "FM 103.8",
+      "region": "吉林",
+      "type": "交通",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxjljtgb/playlist.m3u8"
+    },
+    {
+      "id": "hlj-music-958",
+      "name": "黑龙江音乐广播",
+      "freq": "FM 95.8",
+      "region": "黑龙江",
+      "type": "音乐",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wx32hljyygb/playlist.m3u8"
+    },
+    {
+      "id": "hlj-news-946",
+      "name": "黑龙江新闻广播",
+      "freq": "FM 94.6",
+      "region": "黑龙江",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wx32hljxwgb/playlist.m3u8"
+    },
+    {
+      "id": "sp-cnr-lnzs",
+      "name": "央广老年之声（评书故事）",
+      "freq": "AM 1053",
+      "region": "特色",
+      "type": "说书 评书 故事 相声",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxlnzs/playlist.m3u8"
+    },
+    {
+      "id": "sp-hn-opera",
+      "name": "河南戏曲广播（豫剧曲艺）",
+      "freq": "FM 97.6",
+      "region": "特色",
+      "type": "戏曲 说书 评书 曲艺",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxhnxqgb/playlist.m3u8"
+    },
+    {
+      "id": "sp-hn-story",
+      "name": "河南乐龄广播（说书故事）",
+      "freq": "FM 105.6",
+      "region": "特色",
+      "type": "说书 评书 故事",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxhnxxgb/playlist.m3u8"
+    },
+    {
+      "id": "sp-swissclassic",
+      "name": "古典音乐 · Swiss Classic",
+      "freq": "Classic",
+      "region": "特色",
+      "type": "古典 轻音乐 音乐",
+      "format": "mp3",
+      "url": "https://stream.srg-ssr.ch/m/rsc_de/mp3_128"
+    },
+    {
+      "id": "sp-indiepop",
+      "name": "独立摇滚 · Indie Pop Rocks",
+      "freq": "Indie",
+      "region": "特色",
+      "type": "独立 摇滚 indie 音乐",
+      "format": "mp3",
+      "url": "https://ice2.somafm.com/indiepop-128-mp3"
+    },
+    {
+      "id": "sp-folkfwd",
+      "name": "清新民谣 · Folk Forward",
+      "freq": "Folk",
+      "region": "特色",
+      "type": "民谣 folk 音乐",
+      "format": "mp3",
+      "url": "https://ice2.somafm.com/folkfwd-128-mp3"
+    },
+    {
+      "id": "sp-secretagent",
+      "name": "谍战爵士 · Secret Agent",
+      "freq": "Lounge",
+      "region": "特色",
+      "type": "谍战 爵士 复古 音乐",
+      "format": "mp3",
+      "url": "https://ice2.somafm.com/secretagent-128-mp3"
+    },
+    {
+      "id": "sp-beatblender",
+      "name": "律动节拍 · Beat Blender",
+      "freq": "Chill",
+      "region": "特色",
+      "type": "律动 chill lofi 音乐",
+      "format": "mp3",
+      "url": "https://ice2.somafm.com/beatblender-128-mp3"
+    },
+    {
+      "id": "cnr-global",
+      "name": "环球资讯广播",
+      "freq": "FM 90.5",
+      "region": "央广",
+      "type": "新闻 资讯",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxhqzx01/playlist.m3u8"
+    },
+    {
+      "id": "cnr-gba",
+      "name": "大湾区之声",
+      "freq": "FM 101.2",
+      "region": "央广",
+      "type": "新闻 粤语 综合",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxhxzs/playlist.m3u8"
+    },
+    {
+      "id": "cnr-zhonghua",
+      "name": "中华之声",
+      "freq": "FM 102.3",
+      "region": "央广",
+      "type": "新闻 综合",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxzhzs/playlist.m3u8"
+    },
+    {
+      "id": "cnr-rural",
+      "name": "中国乡村之声",
+      "freq": "AM 720",
+      "region": "央广",
+      "type": "综合 故事",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxxczs/playlist.m3u8"
+    },
+    {
+      "id": "heb-zh-1043",
+      "name": "河北综合广播",
+      "freq": "FM 104.3",
+      "region": "河北",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxhebzhgb/playlist.m3u8"
+    },
+    {
+      "id": "heb-traffic-992",
+      "name": "河北交通广播",
+      "freq": "FM 99.2",
+      "region": "河北",
+      "type": "交通",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxhebjtgb/playlist.m3u8"
+    },
+    {
+      "id": "heb-arts-907",
+      "name": "河北文艺广播",
+      "freq": "FM 90.7",
+      "region": "河北",
+      "type": "故事 文艺 说书 评书 故事",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxhebwygb/playlist.m3u8"
+    },
+    {
+      "id": "cq-music-881",
+      "name": "重庆音乐广播",
+      "freq": "FM 88.1",
+      "region": "重庆",
+      "type": "音乐",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxcqyygb/playlist.m3u8"
+    },
+    {
+      "id": "cq-city-938",
+      "name": "重庆都市广播",
+      "freq": "FM 93.8",
+      "region": "重庆",
+      "type": "综合",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxcqdsgb/playlist.m3u8"
+    },
+    {
+      "id": "yn-economy-887",
+      "name": "云南经济广播",
+      "freq": "FM 88.7",
+      "region": "云南",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxynjjgb/playlist.m3u8"
+    },
+    {
+      "id": "yn-traffic-918",
+      "name": "云南交通之声",
+      "freq": "FM 91.8",
+      "region": "云南",
+      "type": "交通",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxynjtgb/playlist.m3u8"
+    },
+    {
+      "id": "hi-music-945",
+      "name": "海南音乐广播",
+      "freq": "FM 94.5",
+      "region": "海南",
+      "type": "音乐",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxhainyygb/playlist.m3u8"
+    },
+    {
+      "id": "hi-news-886",
+      "name": "海南新闻广播",
+      "freq": "FM 88.6",
+      "region": "海南",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxhainxwgb/playlist.m3u8"
+    },
+    {
+      "id": "hi-traffic-1000",
+      "name": "海南交通广播",
+      "freq": "FM 100.0",
+      "region": "海南",
+      "type": "交通",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxhainjtgb/playlist.m3u8"
+    },
+    {
+      "id": "gs-traffic-1035",
+      "name": "甘肃交通广播",
+      "freq": "FM 103.5",
+      "region": "甘肃",
+      "type": "交通",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxgsjtgb/playlist.m3u8"
+    },
+    {
+      "id": "nx-news-1061",
+      "name": "宁夏新闻广播",
+      "freq": "FM 106.1",
+      "region": "宁夏",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxnxxwgb/playlist.m3u8"
+    },
+    {
+      "id": "xj-news-961",
+      "name": "新疆新闻广播",
+      "freq": "FM 96.1",
+      "region": "新疆",
+      "type": "新闻",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxxjxwgb/playlist.m3u8"
+    },
+    {
+      "id": "xj-traffic-949",
+      "name": "新疆交通广播",
+      "freq": "FM 94.9",
+      "region": "新疆",
+      "type": "交通",
+      "format": "hls",
+      "url": "https://satellitepull.cnr.cn/live/wxxjjtgb/playlist.m3u8"
+    }
+  ]
+}
