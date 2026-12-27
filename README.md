@@ -26,12 +26,12 @@
 
 轻量级、零冲突、单仓库多端通用的 **AI 编程客户端内置 FM 电台插件**。
 
-一份核心（~398 KB，内置 `hls.light.min.js`，零外部 CDN 依赖、零后台常驻守护进程），通吃 **Antigravity**、**DSH**、**Codex** 以及任意可写 Electron AI 客户端（Cursor / Windsurf / Trae / Claude Desktop / Cherry Studio 等）。
+一份核心（~398 KB，内置 `hls.light.min.js`，零外部 CDN 依赖、零后台常驻守护进程），实测支持 **Antigravity**、**Codex** 与独立浏览器，并提供 **DSH** 及其他可写 Electron 客户端（Cursor / Windsurf / Trae / Claude Desktop / Cherry Studio 等）的**实验性**通用注入脚本。
 
 <details>
 <summary><b>English Quick Summary</b></summary>
 
-**FM Agent** is a lightweight (~398 KB, zero-CDN, single-repository) portable FM radio plugin built for AI coding clients — **Antigravity**, **DSH**, **Codex**, and any writable Electron AI app.
+**FM Agent** is a lightweight (~398 KB, zero-CDN, single-repository) portable FM radio plugin. Verified on **Antigravity**, **Codex** (Windows companion window), and standalone browsers; **experimental** universal ASAR injection scripts are provided for **DSH** and other writable Electron AI apps.
 
 - **99 / 99 verified HTTPS live radio stations** (CNR national, 24 regional groups, plus 20 curated Lo-Fi / Ambient / Synth / Blues / Jazz / Classical / Storytelling stations).
 - **Local multi-format loop FM** persisted in `IndexedDB` (`MP3 / M4A / FLAC / WAV / OGG / OPUS / AAC / WEBM / MKA`).
@@ -72,9 +72,9 @@ Quick start: `npm run build` / `npm run install:antigravity` / `npm run install:
 | 客户端 | 接入方式 | 侵入性 | 状态 |
 | :--- | :--- | :--- | :--- |
 | **Antigravity** | **Mode A**：检测到 `resources/custom-theme/` 时热注入 `current.js`（`Ctrl+R` 即生效）；**Mode B**：原版客户端自动走无损 ASAR 注入 + 原版备份 | 极低 / 可一键卸载 | 已实测 |
-| **DSH** | 无损 ASAR Hook 动态加载 `resources/fm-radio/fm-radio.bundle.js`，首次自动备份 `app.asar.fm-agent-backup` | 低 / 可一键卸载 | 脚本已就绪 |
+| **DSH** | 无损 ASAR Hook 动态加载 `resources/fm-radio/fm-radio.bundle.js`，首次自动备份 `app.asar.fm-agent-backup` | 低 / 可一键卸载 | 实验性（脚本已就绪，欢迎实测反馈） |
 | **Codex** | **零侵入本地回环迷你浮窗**（`http://127.0.0.1:17891/`，`336×560` 无边框应用窗）+ 可选原生 Skill | 零侵入 | 已实测 |
-| **其他 Electron 客户端**（Cursor / Windsurf / Claude Desktop / Cherry Studio 等） | 通用 ASAR 注入器 `adapters/electron/install.cjs`（自动读取 `package.json` 的 `main` 入口，兼容 CJS / ESM） | 低 / 可一键卸载 | 脚本已就绪 |
+| **其他 Electron 客户端**（Cursor / Windsurf / Claude Desktop / Cherry Studio 等） | 通用 ASAR 注入器 `adapters/electron/install.cjs`（自动读取 `package.json` 的 `main` 入口，兼容 CJS / ESM） | 低 / 可一键卸载 | 实验性（脚本已就绪，欢迎实测反馈） |
 | **独立浏览器** | 打开 [在线试听页](https://urlien.github.io/fm-agent/)、运行 `node adapters/codex/launch.cjs`，或直接双击 `dist/fm-radio-standalone.html` | 零侵入 | 已实测 |
 
 <table>
@@ -94,7 +94,9 @@ Quick start: `npm run build` / `npm run install:antigravity` / `npm run install:
 fm-agent/
 ├── stations.json                    # 99/99 全 HTTPS 统一电台清单
 ├── src/radio.js                     # 全端共享播放内核、调色盘与无障碍 UI
-├── vendor/hls.light.min.js          # 本地内置 HLS 解码器 (v1.5.18)
+├── vendor/hls.light.min.js          # 本地内置 HLS 解码器 (v1.5.18, Apache-2.0)
+├── LICENSE                          # MIT 许可证
+├── THIRD_PARTY_LICENSES.md          # 第三方组件许可（hls.js Apache-2.0 全文）
 ├── build.cjs                        # 单仓构建脚本（bundle / standalone / docs demo）
 ├── install.bat                      # Windows 一键菜单安装入口（CRLF）
 ├── .github/                         # Issue 表单与 PR 检查清单
@@ -177,7 +179,7 @@ npm run launch:codex         # 启动 Codex 独立迷你浮窗
 }
 ```
 
-小要求：`hls` 需为带 CORS 头（`Access-Control-Allow-Origin: *`）的真实可用 HTTPS `.m3u8` 清单与 `.ts` 音轨；`mp3` 需为可直接通过浏览器 `<audio>` 播放的 HTTPS 音频流。改完跑一遍 `node build.cjs` 与 `npm run check`（可加 `node scripts/check.cjs --live --id <slug>` 单台实测）。
+小要求：`hls` 需为带 CORS 头（`Access-Control-Allow-Origin: *`）的真实可用 HTTPS `.m3u8` 清单与 `.ts`/`.aac` 音轨；`mp3` 需为可直接通过浏览器 `<audio>` 播放的 HTTPS 音频流（非 HTML 页面）。改完跑一遍 `node build.cjs` 与 `npm run check`（可加 `node scripts/check.cjs --live --id <slug>` 单台实测；注：`--live` 校验清单、CORS 头与首片可读性，最终出声仍取决于宿主编解码器）。
 
 <table>
   <tr>
@@ -185,7 +187,7 @@ npm run launch:codex         # 启动 Codex 独立迷你浮窗
     <td>
       <b>觉得这个小玩意儿写代码时挺解闷？</b><br />
       顺手点右上角 <b>Star</b> 当作投喂小鱼干吧～也欢迎丢个 Issue 推荐你深夜最爱听的宝藏台！<br />
-      <sub>开源协议：<a href="LICENSE">MIT License</a> © 2026 urlien · 在线试听：<a href="https://urlien.github.io/fm-agent/">urlien.github.io/fm-agent</a></sub>
+      <sub>开源协议：<a href="LICENSE">MIT License</a> © 2026 urlien · 第三方组件：内置 hls.js v1.5.18 采用 Apache-2.0 协议，详见 <a href="THIRD_PARTY_LICENSES.md">THIRD_PARTY_LICENSES.md</a> · 在线试听：<a href="https://urlien.github.io/fm-agent/">urlien.github.io/fm-agent</a></sub>
     </td>
   </tr>
 </table>

@@ -216,46 +216,188 @@ if (eolErrs === 0) {
   ok('line endings verified (LF for .sh, CRLF for .bat/.cmd)');
 }
 
-async function probeOne(st) {
+// 6. Third-party license compliance (hls.js Apache-2.0)
+let licErrs = 0;
+const thirdPartyPath = path.join(ROOT, 'THIRD_PARTY_LICENSES.md');
+if (!fs.existsSync(thirdPartyPath)) {
+  fail('THIRD_PARTY_LICENSES.md missing');
+  licErrs++;
+} else {
+  const licText = readText('THIRD_PARTY_LICENSES.md');
+  if (!licText.includes('Apache License') || !licText.includes('hls.js')) {
+    fail('THIRD_PARTY_LICENSES.md must include Apache License and hls.js attribution');
+    licErrs++;
+  }
+}
+const bundlePath = path.join(ROOT, 'dist/antigravity-fm-radio.bundle.js');
+if (fs.existsSync(bundlePath)) {
+  const bundleHead = readText('dist/antigravity-fm-radio.bundle.js').slice(0, 1024);
+  if (!bundleHead.includes('Apache-2.0')) {
+    fail('dist/antigravity-fm-radio.bundle.js missing Apache-2.0 attribution header');
+    licErrs++;
+  }
+}
+if (licErrs === 0) {
+  ok('third-party license notice verified (hls.js Apache-2.0)');
+}
+
+const TEST_ORIGIN = 'https://urlien.github.io';
+
+function hasValidCors(res) {
+  const acao = (res.headers.get('access-control-allow-origin') || '').trim();
+  return acao === '*' || acao.toLowerCase() === TEST_ORIGIN;
+}
+
+function firstUriAfterStreamInf(lines) {
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].startsWith('#EXT-X-STREAM-INF')) {
+      for (let j = i + 1; j < lines.length; j++) {
+        if (lines[j] && !lines[j].startsWith('#')) return lines[j];
+      }
+    }
+  }
+  return null;
+}
+
+function firstMediaUri(lines) {
+  for (const line of lines) {
+    if (line && !line.startsWith('#')) return line;
+  }
+  return null;
+}
+
+async function fetchWithTimeout(url, opts, timeoutMs = 8000) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { ...opts, signal: controller.signal });
+    return { res, controller, timer };
+  } catch (err) {
+    clearTimeout(timer);
+    throw err;
+  }
+}
+
+async function probeOne(st) {
   try {
     if (st.format === 'hls') {
-      const res = await fetch(st.url, {
+      const s1 = await fetchWithTimeout(st.url, {
         method: 'GET',
         redirect: 'follow',
-        signal: controller.signal,
-        headers: { 'User-Agent': 'fm-agent-check/1.0' },
-      });
-      if (!res.ok) {
-        return { st, ok: false, reason: `HTTP ${res.status}` };
+        headers: {
+          'Origin': TEST_ORIGIN,
+          'User-Agent': 'fm-agent-check/1.0',
+        },
+      }, 8000);
+      let res = s1.res;
+      let text;
+      try {
+        if (!res.ok) {
+          return { st, ok: false, reason: `HTTP ${res.status}` };
+        }
+        if (!hasValidCors(res)) {
+          const acao = res.headers.get('access-control-allow-origin') || '(none)';
+          return { st, ok: false, reason: `missing/invalid CORS header (ACAO=${acao})` };
+        }
+        text = await res.text();
+      } finally {
+        clearTimeout(s1.timer);
       }
-      const text = await res.text();
       if (!text.includes('#EXTM3U')) {
         return { st, ok: false, reason: 'missing #EXTM3U header' };
       }
-      return { st, ok: true };
-    } else {
-      const res = await fetch(st.url, {
+
+      let mediaUrl = res.url || st.url;
+      let lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      if (text.includes('#EXT-X-STREAM-INF')) {
+        const variantRel = firstUriAfterStreamInf(lines);
+        if (!variantRel) {
+          return { st, ok: false, reason: 'master playlist missing variant URI' };
+        }
+        mediaUrl = new URL(variantRel, mediaUrl).href;
+        const s2 = await fetchWithTimeout(mediaUrl, {
+          method: 'GET',
+          redirect: 'follow',
+          headers: {
+            'Origin': TEST_ORIGIN,
+            'User-Agent': 'fm-agent-check/1.0',
+          },
+        }, 8000);
+        const res2 = s2.res;
+        try {
+          if (!res2.ok) {
+            return { st, ok: false, reason: `variant playlist HTTP ${res2.status}` };
+          }
+          if (!hasValidCors(res2)) {
+            const acao2 = res2.headers.get('access-control-allow-origin') || '(none)';
+            return { st, ok: false, reason: `variant missing/invalid CORS (ACAO=${acao2})` };
+          }
+          text = await res2.text();
+        } finally {
+          clearTimeout(s2.timer);
+        }
+        if (!text.includes('#EXTM3U')) {
+          return { st, ok: false, reason: 'variant missing #EXTM3U header' };
+        }
+        mediaUrl = res2.url || mediaUrl;
+        lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      }
+
+      const segRel = firstMediaUri(lines);
+      if (!segRel) {
+        return { st, ok: false, reason: 'media playlist has no segment URI' };
+      }
+      const segUrl = new URL(segRel, mediaUrl).href;
+      const s3 = await fetchWithTimeout(segUrl, {
         method: 'GET',
         redirect: 'follow',
-        signal: controller.signal,
+        headers: {
+          'Origin': TEST_ORIGIN,
+          'Range': 'bytes=0-1023',
+          'User-Agent': 'fm-agent-check/1.0',
+        },
+      }, 8000);
+      const resSeg = s3.res;
+      const segStatusOk = resSeg.ok;
+      const segCorsOk = hasValidCors(resSeg);
+      const segAcao = resSeg.headers.get('access-control-allow-origin') || '(none)';
+      const segCt = (resSeg.headers.get('content-type') || '').toLowerCase();
+      try { s3.controller.abort(); } catch (_) {}
+      clearTimeout(s3.timer);
+      if (!segStatusOk) {
+        return { st, ok: false, reason: `first segment HTTP ${resSeg.status}` };
+      }
+      if (!segCorsOk) {
+        return { st, ok: false, reason: `first segment missing/invalid CORS (ACAO=${segAcao})` };
+      }
+      if (segCt.startsWith('text/html')) {
+        return { st, ok: false, reason: `first segment returned HTML (${segCt})` };
+      }
+      return { st, ok: true };
+    } else {
+      const s = await fetchWithTimeout(st.url, {
+        method: 'GET',
+        redirect: 'follow',
         headers: {
           'Range': 'bytes=0-1023',
           'User-Agent': 'fm-agent-check/1.0',
         },
-      });
+      }, 8000);
+      const res = s.res;
       const validStatus = res.status === 200 || res.status === 206;
-      try { controller.abort(); } catch (_) {}
+      const ct = (res.headers.get('content-type') || '').toLowerCase();
+      try { s.controller.abort(); } catch (_) {}
+      clearTimeout(s.timer);
       if (!validStatus) {
         return { st, ok: false, reason: `HTTP ${res.status}` };
+      }
+      if (ct.startsWith('text/html')) {
+        return { st, ok: false, reason: `returned HTML instead of audio (${ct})` };
       }
       return { st, ok: true };
     }
   } catch (err) {
-    return { st, ok: false, reason: err.name === 'AbortError' ? 'timeout (8s)' : err.message };
-  } finally {
-    clearTimeout(timer);
+    return { st, ok: false, reason: err.name === 'AbortError' ? 'timeout (8s/step)' : err.message };
   }
 }
 
@@ -269,8 +411,8 @@ async function runLiveProbes() {
     return;
   }
 
-  console.log(`\n[*] Probing ${targets.length} HTTPS station(s) with concurrency 12...`);
-  const concurrency = 12;
+  console.log(`\n[*] Probing ${targets.length} HTTPS station(s) with concurrency 8...`);
+  const concurrency = 8;
   let idx = 0;
   let passCount = 0;
   const failures = [];
@@ -291,7 +433,7 @@ async function runLiveProbes() {
   await Promise.all(workers);
 
   if (failures.length === 0) {
-    ok(`live probe: ${passCount}/${targets.length} OK, 0 failed`);
+    ok(`live probe: ${passCount}/${targets.length} OK, 0 failed (verified HTTPS, CORS & first media segment for HLS, non-HTML stream response for MP3; final decoding still depends on host browser codecs)`);
   } else {
     for (const f of failures) {
       fail(`live probe [${f.st.id}] ${f.st.name} (${f.st.region}/${f.st.format}): ${f.reason}`);

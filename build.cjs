@@ -30,10 +30,11 @@ const radioCode = fs.readFileSync(srcPath, 'utf8');
 const bundle = [
   `// FM Agent Portable Radio Bundle v${stationsDoc.version || 1}`,
   `// Built: ${new Date().toISOString()} | Stations: ${stations.length}`,
+  `// Includes vendored hls.js v1.5.18 (Apache-2.0, https://github.com/video-dev/hls.js) — see THIRD_PARTY_LICENSES.md`,
   `(() => {`,
   `  window.__AG_FM_STATIONS = ${JSON.stringify(stations, null, 2)};`,
   `})();`,
-  hlsCode ? `// --- vendored hls.light.min.js ---\n${hlsCode}\n` : '',
+  hlsCode ? `// --- vendored hls.light.min.js (v1.5.18, Apache-2.0) ---\n${hlsCode}\n` : '',
   `// --- radio core ---`,
   radioCode
 ].join('\n');

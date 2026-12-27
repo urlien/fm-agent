@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f0893e' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4.9 19.1C1 15.2 1 8.8 4.9 4.9'/%3E%3Cpath d='M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%23f0893e' stroke='none'/%3E%3Cpath d='M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5'/%3E%3Cpath d='M19.1 4.9C23 8.8 23 15.2 19.1 19.1'/%3E%3C/svg%3E">
 <title>FM Agent — 在线零安装试听与多端部署</title>
-<meta name="description" content="轻量级 AI 编程客户端内置 FM 电台插件，99 个实测 HTTPS 频道、本地多格式循环、B 站收起后台播、独立调色盘，支持 Antigravity / DSH / Codex 与其他 Electron 客户端。">
+<meta name="description" content="轻量级 AI 编程客户端内置 FM 电台插件，99 个实测 HTTPS 频道、本地多格式循环、B 站收起后台播、独立调色盘；实测支持 Antigravity 与 Codex，并提供 DSH 及其他 Electron 客户端实验性脚本。">
 <meta property="og:title" content="FM Agent — AI 编程客户端内置迷你电台">
 <meta property="og:description" content="99 个实测 HTTPS 直播台、本地多格式循环、B 站分享文案直贴收起播，398 KB 零 CDN 依赖，在线零安装试听。">
 <meta property="og:type" content="website">
@@ -595,8 +595,8 @@
           cmd: 'git clone https://github.com/urlien/fm-agent.git\ncd fm-agent\nnode adapters/antigravity/install.cjs'
         },
         dsh: {
-          tag: '无损 ASAR 注入',
-          note: '请先完全退出 DSH 客户端，脚本会自动备份原始 app.asar，支持随时 --uninstall 一键还原。',
+          tag: '实验性 · 无损 ASAR 注入',
+          note: '实验性支持：脚本已就绪但未完成全版本真机实测。请先完全退出 DSH，脚本会自动备份原始 app.asar，可随时 --uninstall 还原。',
           cmd: 'git clone https://github.com/urlien/fm-agent.git\ncd fm-agent\nnode adapters/dsh/install.cjs'
         },
         codex: {
@@ -605,8 +605,8 @@
           cmd: 'git clone https://github.com/urlien/fm-agent.git\ncd fm-agent\nnode adapters/codex/launch.cjs\n# macOS / Linux: sh adapters/codex/launch-radio.sh'
         },
         electron: {
-          tag: '通用 Electron 注入器',
-          note: '兼容 Cursor、Windsurf、Claude Desktop、Cherry Studio 等可写 Electron 应用，自动解析 package.json 的 main 入口。',
+          tag: '实验性 · 通用 Electron 注入器',
+          note: '实验性支持：请先退出目标应用并留意自动备份。兼容无完整性校验的 Cursor、Windsurf、Claude Desktop 等可写 Electron 应用，欢迎实测反馈。',
           cmd: 'node adapters/electron/install.cjs --resources "<目标 resources 目录>" --name "<进程名>"'
         }
       };
