@@ -36,7 +36,7 @@
 <script>window.__AG_FM_STANDALONE = true;</script>
 <script>
 // FM Agent Portable Radio Bundle v6
-// Built: 2026-12-27T15:27:37.480Z | Stations: 99
+// Built: 2026-12-27T15:34:15.830Z | Stations: 99
 // Includes vendored hls.js v1.5.18 (Apache-2.0, https://github.com/video-dev/hls.js) — see THIRD_PARTY_LICENSES.md
 (() => {
   window.__AG_FM_STATIONS = [
@@ -1046,6 +1046,8 @@
         el.style.setProperty('--ag-fm-surface-hover', light ? 'rgba(24, 23, 21, 0.1)' : 'rgba(255, 255, 255, 0.11)');
         el.style.setProperty('--ag-fm-accent', accent);
         el.style.setProperty('--ag-fm-accent-text', accentText);
+        el.style.setProperty('--ag-fm-warn', light ? '#9a5b00' : '#fbbf24');
+        el.style.setProperty('--ag-fm-err', light ? '#b91c1c' : '#f87171');
         el.style.setProperty('--ag-fm-accent-bg', `rgba(${acRgb.r}, ${acRgb.g}, ${acRgb.b}, ${light ? 0.14 : 0.15})`);
         el.style.setProperty('--ag-fm-accent-border', `rgba(${acRgb.r}, ${acRgb.g}, ${acRgb.b}, 0.48)`);
         el.style.setProperty('--ag-fm-play-bg', accent);
@@ -1368,6 +1370,7 @@
     let hlsInstance = null;
     let loadTimeout = null;
     let stallTimeout = null;
+    let stallRetries = 0;
     let panelEl = null;
     let triggerBtnEl = null;
     let attemptToken = 0;
@@ -1440,7 +1443,7 @@
         audioEl.addEventListener('playing', () => {
             if (!activeAudioToken || activeAudioToken !== attemptToken) return;
             clearLoadTimeout();
-            clearStallTimeout();
+            stallRetries = 0;
             state.playing = true;
             state.status = 'playing';
             const cur = getCurrentStation();
@@ -1459,6 +1462,14 @@
                 stallTimeout = setTimeout(() => {
                     if (!token || token !== attemptToken) return;
                     if (state.status === 'loading') {
+                        const cur = getCurrentStation();
+                        if (cur && cur.format !== 'local' && cur.format !== 'bili' && stallRetries < 1) {
+                            stallRetries++;
+                            state.statusText = '重连中';
+                            syncUI();
+                            playStation(cur.id, true);
+                            return;
+                        }
                         state.playing = false;
                         state.status = 'error';
                         state.statusText = '流已中断';
@@ -1742,10 +1753,11 @@
         syncUI();
     }
 
-    function playStation(stationId) {
+    function playStation(stationId, isAutoRetry = false) {
         const station = getAllStations().find((s) => s.id === stationId) || getCurrentStation();
         if (!station) return;
 
+        if (!isAutoRetry) stallRetries = 0;
         state.currentId = station.id;
         try { localStorage.setItem(STORAGE_KEY_STATION, station.id); } catch (_) {}
 
@@ -1753,7 +1765,7 @@
         const token = ++attemptToken;
         state.playing = true;
         state.status = 'loading';
-        state.statusText = station.format === 'local' ? '读取中' : '连接中';
+        state.statusText = isAutoRetry ? '重连中' : (station.format === 'local' ? '读取中' : '连接中');
         syncUI();
 
         if (station.format === 'bili') {
@@ -1961,8 +1973,8 @@
                 color: var(--ag-fm-muted, #8a867d);
             }
             .ag-fm-badge[data-state="playing"] { color: var(--ag-fm-accent-text, var(--ag-fm-accent, #f0893e)); }
-            .ag-fm-badge[data-state="loading"] { color: #fbbf24; }
-            .ag-fm-badge[data-state="error"] { color: #f87171; }
+            .ag-fm-badge[data-state="loading"] { color: var(--ag-fm-warn, #fbbf24); }
+            .ag-fm-badge[data-state="error"] { color: var(--ag-fm-err, #f87171); }
             .ag-fm-head-actions {
                 display: flex;
                 align-items: center;

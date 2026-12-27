@@ -67,13 +67,15 @@ exit /b 1
 
 :uninstall_ag
 node adapters\antigravity\install.cjs --uninstall
+set "rc=%ERRORLEVEL%"
 pause
-exit /b %ERRORLEVEL%
+exit /b %rc%
 
 :uninstall_dsh
 node adapters\dsh\install.cjs --uninstall
+set "rc=%ERRORLEVEL%"
 pause
-exit /b %ERRORLEVEL%
+exit /b %rc%
 
 :opt5
 call :check_node

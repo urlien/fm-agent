@@ -170,8 +170,12 @@ function isProcessRunning(appName) {
   }
   for (const n of names) {
     try {
-      execFileSync('pgrep', ['-fi', n], { stdio: 'ignore' });
-      return true;
+      const out = execFileSync('pgrep', ['-fi', n], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+      const pids = String(out || '')
+        .split(/\r?\n/)
+        .map((line) => parseInt(line.trim().split(/\s+/)[0], 10))
+        .filter((pid) => Number.isInteger(pid) && pid > 0 && pid !== process.pid && pid !== process.ppid);
+      if (pids.length > 0) return true;
     } catch (err) {
       if (err && err.code === 'ENOENT') return false;
     }
